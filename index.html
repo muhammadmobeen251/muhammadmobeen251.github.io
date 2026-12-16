@@ -19,6 +19,8 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Green lightning flashes behind the fluted-glass background (drawn by script.js) -->
+  <canvas id="bgLightning" aria-hidden="true"></canvas>
 
   <!-- ============ NAVIGATION BAR ============ -->
   <header class="navbar">
@@ -43,7 +45,7 @@
 
     <!-- ============ HERO (first screen) ============ -->
     <section class="hero" id="home">
-      <!-- Animated red wave lines are drawn on this canvas by script.js -->
+      <!-- Animated green wave lines are drawn on this canvas by script.js -->
       <canvas id="waveCanvas" aria-hidden="true"></canvas>
 
       <div class="hero-inner">
@@ -81,7 +83,7 @@
         <div class="stat"><span class="count" data-target="30">0</span>+<p>Projects</p></div>
       </div>
 
-      <!-- Layered red waves at the bottom of the hero -->
+      <!-- Layered green waves at the bottom of the hero -->
       <div class="waves" aria-hidden="true">
         <svg class="wave wave-1" viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0,60 C240,120 480,0 720,60 C960,120 1200,0 1440,60 L1440,120 L0,120 Z"/></svg>
         <svg class="wave wave-2" viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0,70 C240,10 480,110 720,70 C960,30 1200,110 1440,70 L1440,120 L0,120 Z"/></svg>

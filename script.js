@@ -50,7 +50,7 @@ function drawWaves(time) {
     }
 
     const alpha = 0.5 - i * 0.07;
-    ctx.strokeStyle = i % 2 ? `rgba(239, 68, 68, ${alpha})` : `rgba(185, 28, 28, ${alpha})`;
+    ctx.strokeStyle = i % 2 ? `rgba(47, 191, 143, ${alpha})` : `rgba(20, 120, 92, ${alpha})`;
     ctx.lineWidth = 1.5;
     ctx.stroke();
   }
@@ -265,3 +265,143 @@ if (window.matchMedia("(hover: hover)").matches && !reduceMotion) {
 
 // ============ 10. FOOTER YEAR ============
 document.getElementById("year").textContent = new Date().getFullYear();
+
+
+/* ============ GREEN LIGHTNING IN THE BACKGROUND ============ */
+// Bright, irregular storm: random gaps (sometimes quick, sometimes a long pause), random start points
+// and angles, random thickness. Each bolt flashes on/off like real lightning, plus some sheet flashes.
+(() => {
+  const cv = document.getElementById("bgLightning");
+  if (!cv || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const ctx = cv.getContext("2d");
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  let W = 0, H = 0, bolts = [];
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  // jagged path from (x, y) along angle 'ang' (radians from straight down), with random branches
+  function makeBolt(x, y, len, width, ang, depth) {
+    const pts = [[x, y]];
+    const steps = Math.floor(rnd(10, 26));
+    const seg = len / steps;
+    const branches = [];
+    let px = x, py = y, a = ang;
+    for (let i = 1; i <= steps; i++) {
+      a = ang + rnd(-0.75, 0.75);                         // every kink points a different way
+      px += Math.sin(a) * seg * rnd(0.6, 1.4);
+      py += Math.cos(a) * seg * rnd(0.6, 1.4);
+      pts.push([px, py]);
+      if (depth < 2 && Math.random() < (depth ? 0.12 : 0.22)) {
+        branches.push(makeBolt(px, py, len * rnd(0.15, 0.45), width * 0.5, ang + rnd(-1.1, 1.1), depth + 1));
+      }
+    }
+    return { pts, width, branches };
+  }
+
+  // Real lightning: the bolt flashes in, vanishes, comes back on the same path a few times
+  // (return strokes), then fades out. Each bolt gets its own random on/off timeline in ms.
+  function timeline() {
+    const t = [["on", rnd(50, 110)]];
+    const strokes = Math.floor(rnd(1, 4));               // 1-3 return strokes
+    for (let k = 0; k < strokes; k++) {
+      t.push(["off", rnd(40, 160)]);
+      t.push(["on", rnd(30, 90)]);
+    }
+    t.push(["fade", rnd(180, 420)]);
+    return t;
+  }
+
+  function alphaAt(b, now) {
+    let t = now - b.start;
+    for (const [state, dur] of b.tl) {
+      if (t < dur) {
+        if (state === "on") return rnd(0.85, 1);
+        if (state === "off") return 0;
+        return 1 - t / dur;                               // fade
+      }
+      t -= dur;
+    }
+    return -1;                                            // finished
+  }
+
+  function addBolt() {
+    const fromSide = Math.random() < 0.25;              // some strikes enter from the left/right edge
+    const x = fromSide ? (Math.random() < 0.5 ? -20 : W + 20) : rnd(0.03, 0.97) * W;
+    const y = fromSide ? rnd(0, 0.5) * H : -20;
+    const ang = fromSide ? (x < 0 ? rnd(0.6, 1.4) : rnd(-1.4, -0.6)) : rnd(-0.45, 0.45);
+    bolts.push({
+      bolt: makeBolt(x, y, H * rnd(0.35, 1.05), rnd(2.2, 4.6), ang, 0),
+      start: performance.now(),
+      tl: timeline(),
+      glow: rnd(0.6, 1),
+    });
+  }
+
+  function storm() {
+    const r = Math.random();
+    if (r < 0.12) {
+      sheets.push({ start: performance.now(), tl: timeline(), glow: rnd(0.4, 0.8) });  // sheet lightning: glow only
+    } else {
+      addBolt();
+      const extra = r > 0.82 ? Math.floor(rnd(1, 3)) : 0; // sometimes a second/third strike nearby in time
+      for (let k = 0; k < extra; k++) setTimeout(addBolt, rnd(150, 900));
+    }
+    // irregular gaps: sometimes quick, usually a few seconds, sometimes a long quiet spell
+    const gap = Math.random() < 0.25 ? rnd(600, 1600) : Math.random() < 0.7 ? rnd(1800, 5000) : rnd(5500, 10000);
+    setTimeout(storm, gap);
+  }
+
+  function drawBolt(b, a) {
+    ctx.beginPath();
+    b.pts.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    // wide green glow pass
+    ctx.shadowBlur = 40;
+    ctx.shadowColor = `rgba(60, 255, 170, ${a})`;
+    ctx.strokeStyle = `rgba(60, 230, 160, ${a * 0.85})`;
+    ctx.lineWidth = b.width * 2.8;
+    ctx.stroke();
+    // bright near-white core
+    ctx.shadowBlur = 14;
+    ctx.strokeStyle = `rgba(230, 255, 242, ${a})`;
+    ctx.lineWidth = b.width * 1.2;
+    ctx.stroke();
+    b.branches.forEach((br) => drawBolt(br, a * 0.8));
+  }
+
+  let sheets = [];
+  function frame(now) {
+    ctx.clearRect(0, 0, W, H);
+    let flash = 0;
+    const live = [];
+    bolts.forEach((b) => {
+      const a = alphaAt(b, now);
+      if (a < 0) return;
+      live.push([b, a]);
+      flash = Math.max(flash, a * b.glow);
+    });
+    sheets = sheets.filter((s) => {
+      const a = alphaAt(s, now);
+      if (a < 0) return false;
+      flash = Math.max(flash, a * s.glow);
+      return true;
+    });
+    if (flash > 0) {                                      // sky lights up only while a stroke is on
+      ctx.fillStyle = `rgba(47, 210, 150, ${0.2 * flash})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+    live.forEach(([b, a]) => a > 0 && drawBolt(b.bolt, a));
+    bolts = live.map(([b]) => b);
+    requestAnimationFrame(frame);
+  }
+  setTimeout(storm, rnd(400, 1500));
+  requestAnimationFrame(frame);
+})();
