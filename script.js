@@ -50,7 +50,7 @@ function drawWaves(time) {
     }
 
     const alpha = 0.5 - i * 0.07;
-    ctx.strokeStyle = i % 2 ? `rgba(34, 211, 238, ${alpha})` : `rgba(59, 130, 246, ${alpha})`;
+    ctx.strokeStyle = i % 2 ? `rgba(239, 68, 68, ${alpha})` : `rgba(185, 28, 28, ${alpha})`;
     ctx.lineWidth = 1.5;
     ctx.stroke();
   }
