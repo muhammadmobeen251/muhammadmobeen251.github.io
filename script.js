@@ -308,13 +308,13 @@ document.getElementById("year").textContent = new Date().getFullYear();
   // Real lightning: the bolt flashes in, vanishes, comes back on the same path a few times
   // (return strokes), then fades out. Each bolt gets its own random on/off timeline in ms.
   function timeline() {
-    const t = [["on", rnd(50, 110)]];
+    const t = [["on", rnd(120, 260)]];
     const strokes = Math.floor(rnd(1, 4));               // 1-3 return strokes
     for (let k = 0; k < strokes; k++) {
-      t.push(["off", rnd(40, 160)]);
-      t.push(["on", rnd(30, 90)]);
+      t.push(["off", rnd(140, 380)]);
+      t.push(["on", rnd(90, 220)]);
     }
-    t.push(["fade", rnd(180, 420)]);
+    t.push(["fade", rnd(500, 1100)]);
     return t;
   }
 
@@ -351,10 +351,10 @@ document.getElementById("year").textContent = new Date().getFullYear();
     } else {
       addBolt();
       const extra = r > 0.82 ? Math.floor(rnd(1, 3)) : 0; // sometimes a second/third strike nearby in time
-      for (let k = 0; k < extra; k++) setTimeout(addBolt, rnd(150, 900));
+      for (let k = 0; k < extra; k++) setTimeout(addBolt, rnd(500, 1600));
     }
     // irregular gaps: sometimes quick, usually a few seconds, sometimes a long quiet spell
-    const gap = Math.random() < 0.25 ? rnd(600, 1600) : Math.random() < 0.7 ? rnd(1800, 5000) : rnd(5500, 10000);
+    const gap = Math.random() < 0.2 ? rnd(1800, 3200) : Math.random() < 0.7 ? rnd(3500, 7500) : rnd(8000, 14000);
     setTimeout(storm, gap);
   }
 
@@ -364,14 +364,14 @@ document.getElementById("year").textContent = new Date().getFullYear();
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     // wide green glow pass
-    ctx.shadowBlur = 40;
-    ctx.shadowColor = `rgba(60, 255, 170, ${a})`;
-    ctx.strokeStyle = `rgba(60, 230, 160, ${a * 0.85})`;
+    ctx.shadowBlur = 30;
+    ctx.shadowColor = `rgba(60, 255, 170, ${a * 0.6})`;
+    ctx.strokeStyle = `rgba(60, 230, 160, ${a * 0.5})`;
     ctx.lineWidth = b.width * 2.8;
     ctx.stroke();
     // bright near-white core
     ctx.shadowBlur = 14;
-    ctx.strokeStyle = `rgba(230, 255, 242, ${a})`;
+    ctx.strokeStyle = `rgba(215, 255, 235, ${a * 0.7})`;
     ctx.lineWidth = b.width * 1.2;
     ctx.stroke();
     b.branches.forEach((br) => drawBolt(br, a * 0.8));
@@ -395,7 +395,7 @@ document.getElementById("year").textContent = new Date().getFullYear();
       return true;
     });
     if (flash > 0) {                                      // sky lights up only while a stroke is on
-      ctx.fillStyle = `rgba(47, 210, 150, ${0.2 * flash})`;
+      ctx.fillStyle = `rgba(47, 210, 150, ${0.1 * flash})`;
       ctx.fillRect(0, 0, W, H);
     }
     live.forEach(([b, a]) => a > 0 && drawBolt(b.bolt, a));
