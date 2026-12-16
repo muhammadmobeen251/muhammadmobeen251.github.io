@@ -65,8 +65,8 @@ body::after {
       rgba(255, 255, 255, 0.02) 4px,
       rgba(0, 0, 0, 0.35) 6px,
       rgba(0, 0, 0, 0.55) 7px);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 
 /* lightning canvas sits between the green blobs and the glass stripes */
@@ -77,7 +77,7 @@ body::after {
   height: 100%;
   z-index: -1;
   pointer-events: none;
-  filter: blur(2.5px);              /* light gaussian blur - bolts stay visible */
+  filter: blur(4px);                /* gaussian blur - bolts stay visible */
 }
 
 @keyframes bg-drift {
