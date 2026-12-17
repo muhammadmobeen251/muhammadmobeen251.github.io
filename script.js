@@ -1,49 +1,48 @@
-// ============ 1. MOBILE MENU ============
-const menuBtn = document.getElementById("menuBtn");
-const navLinks = document.getElementById("navLinks");
+// =========================================================
+// Muhammad Mobeen · Portfolio script
+// =========================================================
+const root = document.documentElement;
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const isDesktop = () => window.matchMedia("(min-width: 901px)").matches;
+const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 
-menuBtn.addEventListener("click", () => {
-  navLinks.classList.toggle("open");
-  menuBtn.classList.toggle("open");
+// ============ 1. WELCOME SCREEN ============
+// "Welcome" hides the intro and starts the hero animation.
+const introBtn = document.getElementById("introBtn");
+function enterSite() {
+  root.classList.add("entered");
+  window.scrollTo(0, 0);
+}
+introBtn.addEventListener("click", enterSite);
+document.addEventListener("keydown", (e) => {
+  if (!root.classList.contains("entered") && (e.key === "Enter" || e.key === " ")) {
+    e.preventDefault();
+    enterSite();
+  }
 });
 
-// Close the menu after clicking a link
-navLinks.querySelectorAll("a").forEach((link) => {
+// ============ 2. YEAR ============
+document.querySelectorAll(".year").forEach((el) => (el.textContent = new Date().getFullYear()));
+
+// ============ 3. MOBILE MENU ============
+const menuBtn = document.getElementById("menuBtn");
+const navLinks = document.getElementById("navLinks");
+menuBtn.addEventListener("click", () => {
+  const open = navLinks.classList.toggle("open");
+  menuBtn.classList.toggle("open", open);
+  menuBtn.setAttribute("aria-expanded", open);
+});
+navLinks.querySelectorAll("a").forEach((link) =>
   link.addEventListener("click", () => {
     navLinks.classList.remove("open");
     menuBtn.classList.remove("open");
-  });
-});
+    menuBtn.setAttribute("aria-expanded", false);
+  })
+);
 
-// ============ 2. LOADING SCREEN ============
-// Counts 000 -> 100 while the page loads, then fades away (at least ~1.6 s so it can be seen).
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const loader = document.getElementById("loader");
-const loaderCount = document.getElementById("loaderCount");
-const loaderBar = document.getElementById("loaderBar");
-const loaderStart = performance.now();
-const loaderMin = reduceMotion ? 0 : 1600;
-let pageLoaded = false;
-window.addEventListener("load", () => (pageLoaded = true));
-setTimeout(() => (pageLoaded = true), 6000);       // never wait more than 6 s for slow images
-
-function loaderTick(now) {
-  const t = Math.min((now - loaderStart) / loaderMin, 1);
-  // run to 90 on time, the last 10 only once everything has loaded
-  const pct = Math.round(pageLoaded ? Math.max(90 * t, 90) + 10 * t : 90 * t);
-  loaderCount.textContent = String(Math.min(pct, 100)).padStart(3, "0");
-  loaderBar.style.width = `${Math.min(pct, 100)}%`;
-  if (pct >= 100 && pageLoaded && t >= 1) {
-    loader.classList.add("done");
-    document.body.classList.remove("is-loading");
-    return;
-  }
-  requestAnimationFrame(loaderTick);
-}
-requestAnimationFrame(loaderTick);
-
-// ============ 2b. NAV: HIGHLIGHT THE SECTION ON SCREEN ============
-const navAnchors = [...document.querySelectorAll(".nav-links a")];
+// ============ 4. NAV: GLASS ON SCROLL + ACTIVE LINK ============
+const nav = document.getElementById("nav");
+const navAnchors = [...navLinks.querySelectorAll("a")];
 const spy = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
     if (!entry.isIntersecting) return;
@@ -51,182 +50,221 @@ const spy = new IntersectionObserver((entries) => {
   });
 }, { rootMargin: "-45% 0px -50% 0px" });
 document.querySelectorAll("main section[id]").forEach((sec) => spy.observe(sec));
-// ============ 3. SCROLL ANIMATION + COUNTING STATS ============
-const observer = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add("visible");
-      observer.unobserve(entry.target); // animate only once
-    });
-  },
-  { threshold: 0.12 }
-);
-document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
 
-// Count each number up from 0 to its data-target
+// ============ 5. FADE-UP ON SCROLL ============
+const revealer = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (!entry.isIntersecting) return;
+    entry.target.classList.add("visible");
+    revealer.unobserve(entry.target);
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll(".reveal").forEach((el) => revealer.observe(el));
+
+// ============ 6. COUNTING STATS ============
 function countUp(el) {
   const target = Number(el.dataset.target);
   const start = performance.now();
   function step(now) {
-    const progress = Math.min((now - start) / 1500, 1); // 1.5 seconds
-    el.textContent = Math.round(target * progress);
-    if (progress < 1) requestAnimationFrame(step);
+    const p = Math.min((now - start) / 1500, 1);
+    el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(step);
   }
   requestAnimationFrame(step);
 }
-const countObserver = new IntersectionObserver((entries) => {
+const counter = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
     if (!entry.isIntersecting) return;
     entry.target.querySelectorAll(".count").forEach(countUp);
-    countObserver.unobserve(entry.target);
+    counter.unobserve(entry.target);
   });
 }, { threshold: 0.4 });
-document.querySelectorAll(".stats").forEach((el) => countObserver.observe(el));
+counter.observe(document.getElementById("stats"));
 
-// ============ 4. SKILL TABS ============
-// Each tab button shows the slider whose id matches data-panel
-const tabs = document.querySelectorAll(".skill-tabs button");
-tabs.forEach((tab) => {
-  tab.addEventListener("click", () => {
-    tabs.forEach((t) => t.classList.remove("active"));
-    tab.classList.add("active");
-    document.querySelectorAll(".slider").forEach((s) => s.classList.remove("active"));
-    document.getElementById(tab.dataset.panel).classList.add("active");
-  });
+// ============ 7. HERO: CURSOR SHOWS THE ORIGINAL COLOURS ============
+const hero = document.getElementById("home");
+const portrait = document.getElementById("heroPortrait");
+hero.addEventListener("pointermove", (e) => {
+  const r = portrait.getBoundingClientRect();
+  portrait.style.setProperty("--mx", `${e.clientX - r.left}px`);
+  portrait.style.setProperty("--my", `${e.clientY - r.top}px`);
+  hero.classList.add("is-lit");
+});
+hero.addEventListener("pointerleave", () => {
+  hero.classList.remove("is-lit");
+  portrait.style.setProperty("--mx", "50%");
+  portrait.style.setProperty("--my", "40%");
 });
 
-// ============ 5. SLIDERS ============
-// Turns every .slider into a slideshow with arrows, counter, thumbnails and swipe.
-const sliders = {};
-
-document.querySelectorAll(".slider").forEach((slider) => {
-  const stage = slider.querySelector(".slider-stage");
-  const slides = [...stage.querySelectorAll("figure")];
-  let index = 0;
-
-  // Wrap the stage in a "viewport" that hides the slides that are off-screen
-  const viewport = document.createElement("div");
-  viewport.className = "slider-viewport";
-  stage.before(viewport);
-  viewport.append(stage);
-
-  // Arrow buttons and the "1 / 6" counter
-  viewport.insertAdjacentHTML("beforeend", `
-    <button class="slide-btn prev" aria-label="Previous">‹</button>
-    <button class="slide-btn next" aria-label="Next">›</button>
-    <span class="slide-count"></span>`);
-  const counter = viewport.querySelector(".slide-count");
-
-  // A small thumbnail for every slide
-  const thumbs = document.createElement("div");
-  thumbs.className = "slide-thumbs";
-  slides.forEach((fig, i) => {
-    const btn = document.createElement("button");
-    btn.setAttribute("aria-label", `Show image ${i + 1}`);
-    btn.innerHTML = `<img src="${fig.querySelector("img").src}" alt="" loading="lazy">`;
-    btn.addEventListener("click", () => goTo(i));
-    thumbs.append(btn);
-  });
-  slider.append(thumbs);
-
-  function goTo(i) {
-    index = (i + slides.length) % slides.length; // wraps around at both ends
-    viewport.scrollLeft = 0; // safety: keep the frame from drifting sideways
-    stage.style.transform = `translateX(-${index * 100}%)`;
-    counter.textContent = `${index + 1} / ${slides.length}`;
-    thumbs.querySelectorAll("button").forEach((b, n) => b.classList.toggle("active", n === index));
-    // Scroll only the thumbnail strip (not the whole page) to show the active thumbnail
-    const thumb = thumbs.children[index];
-    thumbs.scrollTo({ left: thumb.offsetLeft - thumbs.clientWidth / 2 + thumb.offsetWidth / 2, behavior: "smooth" });
+// ============ 8. APPROACH: WORDS LIGHT UP ============
+const statement = document.getElementById("approach");
+const statementText = document.getElementById("statementText");
+[...statementText.childNodes].forEach((node) => {
+  if (node.nodeType === Node.TEXT_NODE) {
+    const frag = document.createDocumentFragment();
+    node.textContent.split(/(\s+)/).forEach((part) => {
+      if (!part) return;
+      if (/^\s+$/.test(part)) frag.append(part);
+      else {
+        const span = document.createElement("span");
+        span.className = "w";
+        span.textContent = part;
+        frag.append(span);
+      }
+    });
+    node.replaceWith(frag);
+  } else {
+    node.classList.add("w");               // the italic accent word
   }
+});
+const words = [...statementText.querySelectorAll(".w")];
 
-  viewport.querySelector(".prev").addEventListener("click", () => goTo(index - 1));
-  viewport.querySelector(".next").addEventListener("click", () => goTo(index + 1));
+function updateStatement() {
+  const r = statement.getBoundingClientRect();
+  const total = statement.offsetHeight - window.innerHeight;
+  const p = clamp(-r.top / (total * 0.85), 0, 1);
+  const lit = Math.round(p * words.length);
+  words.forEach((w, i) => w.classList.toggle("on", i < lit));
+}
 
-  // Swipe on phones (and drag with a mouse)
-  let startX = null;
-  stage.addEventListener("pointerdown", (e) => (startX = e.clientX));
-  stage.addEventListener("pointerup", (e) => {
-    if (startX === null) return;
-    const moved = e.clientX - startX;
-    if (Math.abs(moved) > 50) goTo(index + (moved < 0 ? 1 : -1));
-    else if (e.target.tagName === "IMG") openLightbox(slider.id, index); // a tap opens full size
-    startX = null;
-  });
+// ============ 9. WORK: SIDEWAYS SCROLL ============
+const work = document.getElementById("work");
+const workTrack = document.getElementById("workTrack");
+const workViewport = work.querySelector(".workx__viewport");
+const workProgress = document.getElementById("workProgress");
+let workDistance = 0;
 
-  goTo(0);
-  sliders[slider.id] = { slides, goTo: (i) => goTo(i), get index() { return index; } };
+function sizeWork() {
+  if (isDesktop()) {
+    workDistance = Math.max(workTrack.scrollWidth - window.innerWidth, 0);
+    work.style.height = `${workDistance + window.innerHeight}px`;
+  } else {
+    work.style.height = "";
+    workTrack.style.transform = "";
+  }
+}
+
+function updateWork() {
+  if (isDesktop()) {
+    const top = work.getBoundingClientRect().top;
+    const p = workDistance ? clamp(-top / workDistance, 0, 1) : 0;
+    workTrack.style.transform = `translate3d(${-p * workDistance}px, 0, 0)`;
+    workProgress.style.width = `${p * 100}%`;
+  }
+}
+workViewport.addEventListener("scroll", () => {
+  if (isDesktop()) return;
+  const max = workViewport.scrollWidth - workViewport.clientWidth;
+  workProgress.style.width = `${max ? (workViewport.scrollLeft / max) * 100 : 0}%`;
 });
 
-// ============ 6. LIGHTBOX (full-size view) ============
+// ============ 10. EXPERIENCE: TIMELINE FILLS ============
+const timeline = document.getElementById("timeline");
+const tlFill = document.getElementById("tlFill");
+const tlDot = document.getElementById("tlDot");
+const tlRows = [...timeline.querySelectorAll(".tl__row")];
+
+function updateTimeline() {
+  const r = timeline.getBoundingClientRect();
+  const fill = clamp(window.innerHeight * 0.6 - r.top, 0, r.height);
+  tlFill.style.height = `${fill}px`;
+  tlDot.style.top = `${fill}px`;
+  timeline.classList.toggle("is-active", fill > 0 && fill < r.height);
+  tlRows.forEach((row) => row.classList.toggle("passed", row.offsetTop + row.offsetHeight / 2 < fill));
+}
+
+// ============ 11. ONE SCROLL LOOP FOR EVERYTHING ============
+let ticking = false;
+function onScroll() {
+  if (ticking) return;
+  ticking = true;
+  requestAnimationFrame(() => {
+    nav.classList.toggle("scrolled", window.scrollY > 40);
+    updateStatement();
+    updateWork();
+    updateTimeline();
+    ticking = false;
+  });
+}
+window.addEventListener("scroll", onScroll, { passive: true });
+window.addEventListener("resize", () => {
+  sizeWork();
+  onScroll();
+});
+window.addEventListener("load", () => {
+  sizeWork();
+  onScroll();
+});
+sizeWork();
+onScroll();
+
+// ============ 12. LIGHTBOX (gallery of each work card) ============
 const lightbox = document.getElementById("lightbox");
 const lbImg = document.getElementById("lbImg");
 const lbCaption = document.getElementById("lbCaption");
-let lbSlider = null;
+let gallery = [];
 let lbIndex = 0;
 
-function showLightboxImage() {
-  const fig = sliders[lbSlider].slides[lbIndex];
-  lbImg.src = fig.querySelector("img").src;
-  lbImg.alt = fig.querySelector("img").alt;
-  lbCaption.textContent = `${fig.querySelector("figcaption").textContent}  ·  ${lbIndex + 1} / ${sliders[lbSlider].slides.length}`;
+function showImage() {
+  const item = gallery[lbIndex];
+  lbImg.src = item.src;
+  lbImg.alt = item.caption;
+  lbCaption.textContent = `${item.caption}  ·  ${lbIndex + 1} / ${gallery.length}`;
 }
-
-function openLightbox(sliderId, i) {
-  lbSlider = sliderId;
+function openGallery(items, i = 0) {
+  gallery = items;
   lbIndex = i;
-  showLightboxImage();
+  showImage();
   lightbox.classList.add("open");
   lightbox.setAttribute("aria-hidden", "false");
 }
-
 function closeLightbox() {
   lightbox.classList.remove("open");
   lightbox.setAttribute("aria-hidden", "true");
-  sliders[lbSlider].goTo(lbIndex); // keep the slider on the same image
+}
+function moveLightbox(step) {
+  lbIndex = (lbIndex + step + gallery.length) % gallery.length;
+  showImage();
 }
 
-function moveLightbox(step) {
-  const total = sliders[lbSlider].slides.length;
-  lbIndex = (lbIndex + step + total) % total;
-  showLightboxImage();
-}
+document.querySelectorAll(".workx__card").forEach((card) => {
+  const items = [...card.querySelectorAll(".workx__gallery li")].map((li) => ({
+    src: li.dataset.src,
+    caption: li.textContent.trim(),
+  }));
+  card.querySelector(".workx__media").addEventListener("click", () => openGallery(items));
+});
 
 lightbox.querySelector(".lb-close").addEventListener("click", closeLightbox);
 lightbox.querySelector(".lb-prev").addEventListener("click", () => moveLightbox(-1));
 lightbox.querySelector(".lb-next").addEventListener("click", () => moveLightbox(1));
 lightbox.addEventListener("click", (e) => {
-  if (e.target === lightbox) closeLightbox(); // click the dark background to close
+  if (e.target === lightbox) closeLightbox();
 });
-
-// Keyboard: arrows move, Escape closes
 document.addEventListener("keydown", (e) => {
-  if (lightbox.classList.contains("open")) {
-    if (e.key === "ArrowRight") moveLightbox(1);
-    if (e.key === "ArrowLeft") moveLightbox(-1);
-    if (e.key === "Escape") closeLightbox();
-    return;
-  }
-  const active = document.querySelector(".slider.active");
-  const workTop = document.getElementById("work").getBoundingClientRect();
-  const workOnScreen = workTop.top < window.innerHeight && workTop.bottom > 0;
-  if (active && workOnScreen) {
-    const s = sliders[active.id];
-    if (e.key === "ArrowRight") s.goTo(s.index + 1);
-    if (e.key === "ArrowLeft") s.goTo(s.index - 1);
-  }
+  if (!lightbox.classList.contains("open")) return;
+  if (e.key === "ArrowRight") moveLightbox(1);
+  if (e.key === "ArrowLeft") moveLightbox(-1);
+  if (e.key === "Escape") closeLightbox();
 });
 
-// ============ 7. 3D MODEL SWITCHER ============
-const viewer = document.getElementById("modelViewer");
-const progressBar = document.getElementById("modelProgress");
+// Swipe inside the lightbox on phones
+let lbStartX = null;
+lightbox.addEventListener("pointerdown", (e) => (lbStartX = e.clientX));
+lightbox.addEventListener("pointerup", (e) => {
+  if (lbStartX === null) return;
+  const moved = e.clientX - lbStartX;
+  if (Math.abs(moved) > 50) moveLightbox(moved < 0 ? 1 : -1);
+  lbStartX = null;
+});
 
-// model-viewer reports download progress from 0 to 1
+// ============ 13. 3D MODEL SWITCHER ============
+const viewer = document.getElementById("modelViewer");
+const modelProgress = document.getElementById("modelProgress");
 viewer.addEventListener("progress", (e) => {
   const p = e.detail.totalProgress;
-  progressBar.style.width = `${p * 100}%`;
-  progressBar.parentElement.classList.toggle("done", p === 1);
+  modelProgress.style.width = `${p * 100}%`;
+  modelProgress.parentElement.classList.toggle("done", p === 1);
 });
 document.querySelectorAll(".model-list button").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -236,12 +274,10 @@ document.querySelectorAll(".model-list button").forEach((btn) => {
   });
 });
 
-// ============ 8. DECAL MAP SWITCHER ============
-// Clicking Color / Normal / Opacity swaps the image to that texture map.
+// ============ 14. DECAL MAP SWITCHER ============
 document.querySelectorAll(".decal").forEach((card) => {
   const img = card.querySelector("img");
-  const name = card.dataset.decal; // e.g. "fp-single"
-
+  const name = card.dataset.decal;
   card.querySelectorAll("button").forEach((btn) => {
     btn.addEventListener("click", () => {
       img.src = `images/decals/${name}-${btn.dataset.map}.jpg`;
@@ -251,16 +287,97 @@ document.querySelectorAll(".decal").forEach((card) => {
   });
 });
 
-// ============ 9. SOFT GREEN LIGHT THAT FOLLOWS THE MOUSE ============
-// Only on devices with a real mouse; phones skip it.
-if (window.matchMedia("(hover: hover)").matches && !reduceMotion) {
-  const glow = document.createElement("div");
-  glow.className = "cursor-glow";
-  document.body.append(glow);
-  document.addEventListener("pointermove", (e) => {
-    glow.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
-  });
+// ============ 15. FOOTER LIGHT FOLLOWS THE CURSOR ============
+const footer = document.getElementById("footer");
+const spotLight = document.getElementById("spotLight");
+footer.addEventListener("pointermove", (e) => {
+  const r = footer.getBoundingClientRect();
+  spotLight.style.transform = `translate(${e.clientX - r.left}px, ${e.clientY - r.top}px)`;
+});
+
+// ============ 16. SKILLS: PILLS FALL WITH PHYSICS (Matter.js) ============
+// If Matter.js can't load, the pills simply stay in a wrapped row.
+const phys = document.getElementById("svcPhys");
+
+function startPhysics() {
+  const M = window.Matter;
+  if (!M || reduceMotion || phys.classList.contains("is-phys")) return;
+  try {
+    buildPhysics(M);
+  } catch (err) {
+    phys.classList.remove("is-phys");          // fall back to the plain row of pills
+    phys.querySelectorAll(".svc-pill").forEach((el) => (el.style.transform = ""));
+    console.warn("Skills physics skipped:", err);
+  }
 }
 
-// ============ 10. FOOTER YEAR ============
-document.getElementById("year").textContent = new Date().getFullYear();
+function buildPhysics(M) {
+  const { Engine, Bodies, Body, Composite, Mouse, MouseConstraint, Events } = M;
+
+  phys.classList.add("is-phys");
+  const W = () => phys.clientWidth;
+  const H = () => phys.clientHeight;
+  const engine = Engine.create({ gravity: { y: 1 } });
+
+  // floor and side walls (thick, just outside the box)
+  const T = 200;
+  const floor = Bodies.rectangle(W() / 2, H() + T / 2, W() * 3, T, { isStatic: true });
+  const left = Bodies.rectangle(-T / 2, H() / 2, T, H() * 4, { isStatic: true });
+  const right = Bodies.rectangle(W() + T / 2, H() / 2, T, H() * 4, { isStatic: true });
+  Composite.add(engine.world, [floor, left, right]);
+
+  // one rounded body per pill, dropped from above at random spots
+  const pills = [...phys.querySelectorAll(".svc-pill")].map((el, i) => {
+    const w = el.offsetWidth;
+    const h = el.offsetHeight;
+    const body = Bodies.rectangle(
+      clamp(Math.random() * W(), w / 2, W() - w / 2),
+      -80 - i * 70,
+      w,
+      h,
+      { chamfer: { radius: h / 2 - 1 }, restitution: 0.35, friction: 0.3, angle: (Math.random() - 0.5) * 0.6 }
+    );
+    Composite.add(engine.world, body);
+    return { el, body, w, h };
+  });
+
+  // drag pills with the mouse (touch keeps normal page scrolling)
+  const mouse = Mouse.create(phys);
+  mouse.element.removeEventListener("mousewheel", mouse.mousewheel);
+  mouse.element.removeEventListener("DOMMouseScroll", mouse.mousewheel);
+  mouse.element.removeEventListener("wheel", mouse.mousewheel);
+  ["touchstart", "touchmove"].forEach((t) => mouse.element.removeEventListener(t, t === "touchstart" ? mouse.mousedown : mouse.mousemove));
+  mouse.element.removeEventListener("touchend", mouse.mouseup);
+  const drag = MouseConstraint.create(engine, { mouse, constraint: { stiffness: 0.2, render: { visible: false } } });
+  Composite.add(engine.world, drag);
+  Events.on(drag, "startdrag", () => phys.classList.add("is-grab"));
+  Events.on(drag, "enddrag", () => phys.classList.remove("is-grab"));
+  document.addEventListener("mouseup", mouse.mouseup);   // let go even outside the box
+
+  window.addEventListener("resize", () => {
+    Body.setPosition(floor, { x: W() / 2, y: H() + T / 2 });
+    Body.setPosition(right, { x: W() + T / 2, y: H() / 2 });
+  });
+
+  // simple loop: step the physics, copy positions to the pills
+  let visible = true;
+  new IntersectionObserver(([entry]) => (visible = entry.isIntersecting)).observe(phys);
+  function frame() {
+    if (visible) {
+      Engine.update(engine, 1000 / 60);
+      pills.forEach(({ el, body, w, h }) => {
+        el.style.transform = `translate(${body.position.x - w / 2}px, ${body.position.y - h / 2}px) rotate(${body.angle}rad)`;
+      });
+    }
+    requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+// start once the pills scroll into view
+new IntersectionObserver((entries, obs) => {
+  if (!entries[0].isIntersecting) return;
+  const tryStart = () => (window.Matter ? startPhysics() : setTimeout(tryStart, 300));
+  tryStart();
+  obs.disconnect();
+}, { threshold: 0.25 }).observe(phys);
