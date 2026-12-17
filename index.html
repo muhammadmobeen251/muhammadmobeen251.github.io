@@ -22,7 +22,7 @@
   <script src="https://cdn.jsdelivr.net/npm/matter-js@0.19.0/build/matter.min.js" defer></script>
 
   <!-- Our own styles -->
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -74,7 +74,7 @@
         <img class="hero__img" src="images/profile.jpg" alt="">
       </div>
       <div class="hero__portrait hero__portrait--lit" id="heroPortrait" aria-hidden="true">
-        <img class="hero__img" src="images/profile-cutout.png" alt="">
+        <img class="hero__img" src="images/profile-cutout.png?v=4" alt="">
       </div>
       <div class="hero__scrim"></div>
 
@@ -164,193 +164,110 @@
       </div>
     </section>
 
-    <!-- ============ 03 WORK (scrolls sideways) ============ -->
-    <!-- Each card opens a gallery. To add an image, copy an <li> inside its .workx__gallery list. -->
-    <section class="workx" id="work">
-      <div class="workx__sticky">
-        <div class="workx__head container">
+    <!-- ============ 03 WORK: one slider per skill ============ -->
+    <section class="section work" id="work">
+      <div class="container">
+        <div class="sec-head reveal">
           <p class="eyebrow"><span class="ln"></span> <span class="num">03</span> Selected work</p>
           <h2 class="section-title">My <span class="ser">Work</span></h2>
+          <p class="sec-sub">Pick a skill, then use the arrows (or swipe) to see every design one by one. Click an image to view it full size.</p>
         </div>
-        <div class="workx__viewport">
-          <div class="workx__track" id="workTrack">
+        <!-- Skill tabs: data-panel matches the id of a slider below -->
+        <div class="skill-tabs reveal" role="tablist">
+          <button class="active" data-panel="uiux">UI/UX Design</button>
+          <button data-panel="game">Game UI</button>
+          <button data-panel="logos">Logo Design</button>
+          <button data-panel="posters">Poster Design</button>
+          <button data-panel="packaging">Packaging</button>
+        </div>
 
-            <article class="workx__card">
-              <div class="workx__body">
-                <div class="workx__top"><span class="workx__num">01</span><div><h3 class="workx__title">Wanderlust Pakistan</h3><span class="workx__cat">Travel app · Mobile &amp; Web</span></div></div>
-                <p class="workx__tools-label">Tools and features</p>
-                <p class="workx__tools">Figma, Mobile UI, Web Design, Prototyping</p>
-              </div>
-              <button class="workx__media"><img src="images/work/Travel%20App%20.jpeg" alt="Wanderlust Pakistan travel app on a phone mockup" loading="lazy"><span class="workx__tag">UI/UX</span><span class="workx__cta">View 6 ↗</span></button>
-              <ul class="workx__gallery" hidden>
-                <li data-src="images/work/Travel%20App%20.jpeg">Wanderlust Pakistan · Mobile app overview</li>
-                <li data-src="images/work/Login.jpeg">Wanderlust Pakistan · Screen 1: Login</li>
-                <li data-src="images/work/Signup.jpeg">Wanderlust Pakistan · Screen 2: Sign up</li>
-                <li data-src="images/work/Home.jpeg">Wanderlust Pakistan · Screen 3: Home &amp; explore</li>
-                <li data-src="images/work/Booking.jpeg">Wanderlust Pakistan · Screen 4: Details &amp; booking</li>
-                <li data-src="images/work/Travel%20Website%20Screen%20.jpeg">Wanderlust Pakistan · Desktop website</li>
-              </ul>
-            </article>
+        <!-- Every .slider works the same way. To add a design, copy a <figure>. -->
 
-            <article class="workx__card workx__card--imgtop">
-              <div class="workx__body">
-                <div class="workx__top"><span class="workx__num">02</span><div><h3 class="workx__title">Junkyard Master</h3><span class="workx__cat">Mobile game · Game UI</span></div></div>
-                <p class="workx__tools-label">Tools and features</p>
-                <p class="workx__tools">Figma, Photoshop, Game UI, HUD &amp; Dialogs</p>
-              </div>
-              <button class="workx__media"><img src="images/work/Loading_1.jpeg" alt="Junkyard Master loading screen on a phone mockup" loading="lazy"><span class="workx__tag">Game UI</span><span class="workx__cta">View 18 ↗</span></button>
-              <ul class="workx__gallery" hidden>
-                <li data-src="images/work/game-blank-button.png">Junkyard Master · Loading</li>
-                <li data-src="images/work/Loading_1.jpeg">Junkyard Master · Loading mockup</li>
-                <li data-src="images/work/game-sign-in.png">Junkyard Master · Sign in / connecting</li>
-                <li data-src="images/work/login_game_2.jpeg">Junkyard Master · Sign in / connecting mockup</li>
-                <li data-src="images/work/game-group-71.png">Junkyard Master · Entering the junkyard</li>
-                <li data-src="images/work/junkyardGAME_3.jpeg">Junkyard Master · Entering the junkyard mockup</li>
-                <li data-src="images/work/game-group-74.png">Junkyard Master · Spin machine</li>
-                <li data-src="images/work/machine_4.jpeg">Junkyard Master · Spin machine mockup</li>
-                <li data-src="images/work/game-group-73.png">Junkyard Master · Upgrades</li>
-                <li data-src="images/work/upgrades_5.jpeg">Junkyard Master · Upgrades mockup</li>
-                <li data-src="images/work/game-group-75.png">Junkyard Master · Choice dialog</li>
-                <li data-src="images/work/Dialog_6.jpeg">Junkyard Master · Choice dialog mockup</li>
-                <li data-src="images/work/game-group-76.png">Junkyard Master · Attacking</li>
-                <li data-src="images/work/attacking_7.jpeg">Junkyard Master · Attacking mockup</li>
-                <li data-src="images/work/game-group-77.png">Junkyard Master · Raiding</li>
-                <li data-src="images/work/raiding_8.jpeg">Junkyard Master · Raiding mockup</li>
-                <li data-src="images/work/game-group-78.png">Junkyard Master · Big win</li>
-                <li data-src="images/work/win_9.jpeg">Junkyard Master · Big win mockup</li>
-              </ul>
-            </article>
-
-            <article class="workx__card">
-              <div class="workx__body">
-                <div class="workx__top"><span class="workx__num">03</span><div><h3 class="workx__title">Mobile Login Page</h3><span class="workx__cat">App screen · UI design</span></div></div>
-                <p class="workx__tools-label">Tools and features</p>
-                <p class="workx__tools">Figma, Mobile UI, Components</p>
-              </div>
-              <button class="workx__media"><img src="images/work/Mobile%20Screen%20Login%20.jpeg" alt="Mobile login page on a phone mockup" loading="lazy"><span class="workx__tag">UI/UX</span><span class="workx__cta">View 2 ↗</span></button>
-              <ul class="workx__gallery" hidden>
-                <li data-src="images/work/ui-mobile-login.png">Mobile Login Page · Figma design</li>
-                <li data-src="images/work/Mobile%20Screen%20Login%20.jpeg">Mobile Login Page · Phone mockup</li>
-              </ul>
-            </article>
-
-            <article class="workx__card workx__card--imgtop">
-              <div class="workx__body">
-                <div class="workx__top"><span class="workx__num">04</span><div><h3 class="workx__title">Leopard Courier</h3><span class="workx__cat">Logo · Brand identity</span></div></div>
-                <p class="workx__tools-label">Tools and features</p>
-                <p class="workx__tools">Illustrator, Logo, Storefront &amp; Uniform Mockups</p>
-              </div>
-              <button class="workx__media"><img src="images/work/Leopard_1.jpeg" alt="Leopard Courier logo on a shop front" loading="lazy"><span class="workx__tag">Branding</span><span class="workx__cta">View 5 ↗</span></button>
-              <ul class="workx__gallery" hidden>
-                <li data-src="images/work/logo-leopard.jpg">Leopard Courier · Logo design</li>
-                <li data-src="images/work/Leopard_1.jpeg">Leopard Courier · Storefront mockup</li>
-                <li data-src="images/work/Leopard_2.jpeg">Leopard Courier · Uniform &amp; van mockup</li>
-                <li data-src="images/work/Leopard_3.jpeg">Leopard Courier · Delivery bag mockup</li>
-                <li data-src="images/work/Leopard_4.jpeg">Leopard Courier · Cap mockup</li>
-              </ul>
-            </article>
-
-            <article class="workx__card">
-              <div class="workx__body">
-                <div class="workx__top"><span class="workx__num">05</span><div><h3 class="workx__title">Herbal Organic</h3><span class="workx__cat">Logo · Packaging</span></div></div>
-                <p class="workx__tools-label">Tools and features</p>
-                <p class="workx__tools">Illustrator, Logo, Packaging &amp; Merch Mockups</p>
-              </div>
-              <button class="workx__media"><img src="images/work/Herbal%20organic_1.jpeg" alt="Herbal Organic shop front" loading="lazy"><span class="workx__tag">Branding</span><span class="workx__cta">View 5 ↗</span></button>
-              <ul class="workx__gallery" hidden>
-                <li data-src="images/work/logo-herbal.jpg">Herbal Organic · Logo design</li>
-                <li data-src="images/work/Herbal%20organic_1.jpeg">Herbal Organic · Storefront mockup</li>
-                <li data-src="images/work/Herbal%20organic_2.jpeg">Herbal Organic · Cap &amp; apron mockup</li>
-                <li data-src="images/work/Herbal%20organic_3.jpeg">Herbal Organic · Packaging mockup</li>
-                <li data-src="images/work/Herbal%20organic_4.jpeg">Herbal Organic · Bag &amp; bottle mockup</li>
-              </ul>
-            </article>
-
-            <article class="workx__card workx__card--imgtop">
-              <div class="workx__body">
-                <div class="workx__top"><span class="workx__num">06</span><div><h3 class="workx__title">Logo Collection</h3><span class="workx__cat">Wine · Toilet</span></div></div>
-                <p class="workx__tools-label">Tools and features</p>
-                <p class="workx__tools">Illustrator, Wordmarks, Typography, Mockups</p>
-              </div>
-              <button class="workx__media"><img src="images/work/Wine_1.jpeg" alt="Wine logo on a shop front" loading="lazy"><span class="workx__tag">Logo</span><span class="workx__cta">View 4 ↗</span></button>
-              <ul class="workx__gallery" hidden>
-                <li data-src="images/work/logo-wine.jpg">Wine · Wordmark logo</li>
-                <li data-src="images/work/Wine_1.jpeg">Wine · Storefront mockup</li>
-                <li data-src="images/work/Wine_2.jpeg">Wine · Bottle &amp; box mockup</li>
-                <li data-src="images/work/logo-toilet.jpg">Toilet · Typographic logo</li>
-              </ul>
-            </article>
-
-            <article class="workx__card">
-              <div class="workx__body">
-                <div class="workx__top"><span class="workx__num">07</span><div><h3 class="workx__title">Sports Posters</h3><span class="workx__cat">Cricket · Football · Formula 1</span></div></div>
-                <p class="workx__tools-label">Tools and features</p>
-                <p class="workx__tools">Photoshop, AI Imagery, Billboard Mockups</p>
-              </div>
-              <button class="workx__media"><img src="images/work/cricket.jpeg" alt="Joe Root poster on a billboard" loading="lazy"><span class="workx__tag">Poster</span><span class="workx__cta">View 6 ↗</span></button>
-              <ul class="workx__gallery" hidden>
-                <li data-src="images/work/Gemini_Generated_Image_8vx3f38vx3f38vx3.jfif">Cricket · Joe Root poster</li>
-                <li data-src="images/work/cricket.jpeg">Cricket · Billboard mockup</li>
-                <li data-src="images/work/Gemini_Generated_Image_ol9dmlol9dmlol9d.jfif">Football · Match poster</li>
-                <li data-src="images/work/football.jpeg">Football · Billboard mockup</li>
-                <li data-src="images/work/Gemini_Generated_Image_9aycks9aycks9ayc.jfif">Formula 1 · Race poster</li>
-                <li data-src="images/work/formula1.jpeg">Formula 1 · Billboard mockup</li>
-              </ul>
-            </article>
-
-            <article class="workx__card workx__card--imgtop">
-              <div class="workx__body">
-                <div class="workx__top"><span class="workx__num">08</span><div><h3 class="workx__title">Adorance Perfumes</h3><span class="workx__cat">Product posters</span></div></div>
-                <p class="workx__tools-label">Tools and features</p>
-                <p class="workx__tools">Photoshop, Product Visuals, Social Media</p>
-              </div>
-              <button class="workx__media"><img src="images/work/adorance-adore.jpg" alt="Adorance Adore perfume poster" loading="lazy"><span class="workx__tag">Poster</span><span class="workx__cta">View 4 ↗</span></button>
-              <ul class="workx__gallery" hidden>
-                <li data-src="images/work/adorance-adore.jpg">Adorance · Adore perfume</li>
-                <li data-src="images/work/adorance-aura.jpg">Adorance · Aura perfume</li>
-                <li data-src="images/work/adorance-fateh.jpg">Adorance · Fateh perfume</li>
-                <li data-src="images/work/adorance-king.jpg">Adorance · King perfume</li>
-              </ul>
-            </article>
-
-            <article class="workx__card">
-              <div class="workx__body">
-                <div class="workx__top"><span class="workx__num">09</span><div><h3 class="workx__title">Food &amp; Event Posters</h3><span class="workx__cat">Menus · Ads · National day</span></div></div>
-                <p class="workx__tools-label">Tools and features</p>
-                <p class="workx__tools">Photoshop, Layout, Typography, Campaigns</p>
-              </div>
-              <button class="workx__media"><img src="images/work/Burger%20House%20Special%20Menu.png" alt="Burger House special menu poster" loading="lazy"><span class="workx__tag">Poster</span><span class="workx__cta">View 4 ↗</span></button>
-              <ul class="workx__gallery" hidden>
-                <li data-src="images/work/Burger%20House%20Special%20Menu.png">Burger House · Special menu poster</li>
-                <li data-src="images/work/Dolce%20Crave%20Parfait%20Delight.png">Dolce Crave · Parfait poster</li>
-                <li data-src="images/work/poster-chocolate.jpg">Delicious Chocolate · Ad poster</li>
-                <li data-src="images/work/poster-quaid-day.jpg">Quaid-e-Azam Day · 25 December poster</li>
-              </ul>
-            </article>
-
-            <article class="workx__card workx__card--imgtop">
-              <div class="workx__body">
-                <div class="workx__top"><span class="workx__num">10</span><div><h3 class="workx__title">Packaging</h3><span class="workx__cat">Coffee bag · Labels</span></div></div>
-                <p class="workx__tools-label">Tools and features</p>
-                <p class="workx__tools">Illustrator, Print-ready Labels, Product Mockups</p>
-              </div>
-              <button class="workx__media"><img src="images/work/pack-coffee-bag.webp" alt="Sunrise Roasters coffee bag packaging" loading="lazy"><span class="workx__tag">Packaging</span><span class="workx__cta">View 3 ↗</span></button>
-              <ul class="workx__gallery" hidden>
-                <li data-src="images/work/pack-coffee-bag.webp">Sunrise Roasters · Coffee bag packaging</li>
-                <li data-src="https://framerusercontent.com/images/wiKJEMnfMgzGTYr37sicxtkByl8.jpg">Dermaplaning Blades · Print-ready label</li>
-                <li data-src="https://framerusercontent.com/images/GkhJfmw17Q5eehve51WR25Ijjnk.png">Product Design · Concept visual</li>
-              </ul>
-            </article>
-
-            <div class="workx__end">
-              <p>Want to see <em class="ser">more?</em></p>
-              <a href="#contact" class="btn btn--solid">Let's talk</a>
-            </div>
+        <!-- UI/UX -->
+        <div class="slider active reveal" id="uiux">
+          <div class="slider-stage">
+            <figure><img src="images/work/Travel%20App%20.jpeg" alt="Wanderlust Pakistan travel app home screen on a phone mockup" loading="lazy"><figcaption><b>Wanderlust Pakistan</b> · Mobile app overview</figcaption></figure>
+            <figure><img src="images/work/Login.jpeg" alt="Travel app login screen mockup" loading="lazy"><figcaption><b>Wanderlust Pakistan</b> · Screen 1: Login</figcaption></figure>
+            <figure><img src="images/work/Signup.jpeg" alt="Travel app sign up screen mockup" loading="lazy"><figcaption><b>Wanderlust Pakistan</b> · Screen 2: Sign up</figcaption></figure>
+            <figure><img src="images/work/Home.jpeg" alt="Travel app home and explore screen mockup" loading="lazy"><figcaption><b>Wanderlust Pakistan</b> · Screen 3: Home &amp; explore</figcaption></figure>
+            <figure><img src="images/work/Booking.jpeg" alt="Travel app details and booking screen mockup" loading="lazy"><figcaption><b>Wanderlust Pakistan</b> · Screen 4: Details &amp; booking</figcaption></figure>
+            <figure><img src="images/work/Travel%20Website%20Screen%20.jpeg" alt="Wanderlust Pakistan responsive website on a laptop mockup" loading="lazy"><figcaption><b>Wanderlust Pakistan</b> · Desktop website</figcaption></figure>
+            <figure><img src="images/work/ui-mobile-login.png" alt="Mobile login page design" loading="lazy"><figcaption><b>Mobile Login Page</b> · Figma design</figcaption></figure>
+            <figure><img src="images/work/Mobile%20Screen%20Login%20.jpeg" alt="Mobile login page on a phone mockup" loading="lazy"><figcaption><b>Mobile Login Page</b> · Phone mockup</figcaption></figure>
           </div>
         </div>
-        <div class="workx__foot container">
-          <p class="workx__hint"><span class="workx__hint-track"><span class="workx__hint-dot"></span></span> Scroll to explore</p>
-          <div class="workx__progress"><span id="workProgress"></span></div>
+
+        <!-- Game UI -->
+        <div class="slider reveal" id="game">
+          <div class="slider-stage">
+            <figure><img src="images/work/game-blank-button.png" alt="Junkyard Master loading screen" loading="lazy"><figcaption><b>Junkyard Master</b> · Loading</figcaption></figure>
+            <figure><img src="images/work/Loading_1.jpeg" alt="Junkyard Master loading screen on a phone mockup" loading="lazy"><figcaption><b>Junkyard Master</b> · Loading mockup</figcaption></figure>
+            <figure><img src="images/work/game-sign-in.png" alt="Junkyard Master sign in / connecting screen" loading="lazy"><figcaption><b>Junkyard Master</b> · Sign in / connecting</figcaption></figure>
+            <figure><img src="images/work/login_game_2.jpeg" alt="Junkyard Master sign in / connecting screen on a phone mockup" loading="lazy"><figcaption><b>Junkyard Master</b> · Sign in / connecting mockup</figcaption></figure>
+            <figure><img src="images/work/game-group-71.png" alt="Junkyard Master entering the junkyard screen" loading="lazy"><figcaption><b>Junkyard Master</b> · Entering the junkyard</figcaption></figure>
+            <figure><img src="images/work/junkyardGAME_3.jpeg" alt="Junkyard Master entering the junkyard screen on a phone mockup" loading="lazy"><figcaption><b>Junkyard Master</b> · Entering the junkyard mockup</figcaption></figure>
+            <figure><img src="images/work/game-group-74.png" alt="Junkyard Master spin machine screen" loading="lazy"><figcaption><b>Junkyard Master</b> · Spin machine</figcaption></figure>
+            <figure><img src="images/work/machine_4.jpeg" alt="Junkyard Master spin machine screen on a phone mockup" loading="lazy"><figcaption><b>Junkyard Master</b> · Spin machine mockup</figcaption></figure>
+            <figure><img src="images/work/game-group-73.png" alt="Junkyard Master upgrades screen" loading="lazy"><figcaption><b>Junkyard Master</b> · Upgrades</figcaption></figure>
+            <figure><img src="images/work/upgrades_5.jpeg" alt="Junkyard Master upgrades screen on a phone mockup" loading="lazy"><figcaption><b>Junkyard Master</b> · Upgrades mockup</figcaption></figure>
+            <figure><img src="images/work/game-group-75.png" alt="Junkyard Master choice dialog screen" loading="lazy"><figcaption><b>Junkyard Master</b> · Choice dialog</figcaption></figure>
+            <figure><img src="images/work/Dialog_6.jpeg" alt="Junkyard Master choice dialog screen on a phone mockup" loading="lazy"><figcaption><b>Junkyard Master</b> · Choice dialog mockup</figcaption></figure>
+            <figure><img src="images/work/game-group-76.png" alt="Junkyard Master attacking screen" loading="lazy"><figcaption><b>Junkyard Master</b> · Attacking</figcaption></figure>
+            <figure><img src="images/work/attacking_7.jpeg" alt="Junkyard Master attacking screen on a phone mockup" loading="lazy"><figcaption><b>Junkyard Master</b> · Attacking mockup</figcaption></figure>
+            <figure><img src="images/work/game-group-77.png" alt="Junkyard Master raiding screen" loading="lazy"><figcaption><b>Junkyard Master</b> · Raiding</figcaption></figure>
+            <figure><img src="images/work/raiding_8.jpeg" alt="Junkyard Master raiding screen on a phone mockup" loading="lazy"><figcaption><b>Junkyard Master</b> · Raiding mockup</figcaption></figure>
+            <figure><img src="images/work/game-group-78.png" alt="Junkyard Master big win screen" loading="lazy"><figcaption><b>Junkyard Master</b> · Big win</figcaption></figure>
+            <figure><img src="images/work/win_9.jpeg" alt="Junkyard Master big win screen on a phone mockup" loading="lazy"><figcaption><b>Junkyard Master</b> · Big win mockup</figcaption></figure>
+          </div>
+        </div>
+
+        <!-- Logos -->
+        <div class="slider reveal" id="logos">
+          <div class="slider-stage">
+            <figure><img src="images/work/logo-leopard.jpg" alt="Leopard Courier logo" loading="lazy"><figcaption><b>Leopard Courier</b> · Logo design</figcaption></figure>
+            <figure><img src="images/work/Leopard_1.jpeg" alt="Leopard Courier logo on a shop front" loading="lazy"><figcaption><b>Leopard Courier</b> · Storefront mockup</figcaption></figure>
+            <figure><img src="images/work/Leopard_2.jpeg" alt="Leopard Courier uniform and delivery van" loading="lazy"><figcaption><b>Leopard Courier</b> · Uniform &amp; van mockup</figcaption></figure>
+            <figure><img src="images/work/Leopard_3.jpeg" alt="Leopard Courier delivery bag" loading="lazy"><figcaption><b>Leopard Courier</b> · Delivery bag mockup</figcaption></figure>
+            <figure><img src="images/work/Leopard_4.jpeg" alt="Leopard Courier cap" loading="lazy"><figcaption><b>Leopard Courier</b> · Cap mockup</figcaption></figure>
+            <figure><img src="images/work/logo-wine.jpg" alt="Wine logo" loading="lazy"><figcaption><b>Wine</b> · Wordmark logo</figcaption></figure>
+            <figure><img src="images/work/Wine_1.jpeg" alt="Wine logo on a shop front" loading="lazy"><figcaption><b>Wine</b> · Storefront mockup</figcaption></figure>
+            <figure><img src="images/work/Wine_2.jpeg" alt="Wine bottle and box with the logo" loading="lazy"><figcaption><b>Wine</b> · Bottle &amp; box mockup</figcaption></figure>
+            <figure><img src="images/work/logo-herbal.jpg" alt="Herbal Organic logo" loading="lazy"><figcaption><b>Herbal Organic</b> · Logo design</figcaption></figure>
+            <figure><img src="images/work/Herbal%20organic_1.jpeg" alt="Herbal Organic shop front" loading="lazy"><figcaption><b>Herbal Organic</b> · Storefront mockup</figcaption></figure>
+            <figure><img src="images/work/Herbal%20organic_2.jpeg" alt="Herbal Organic cap and apron" loading="lazy"><figcaption><b>Herbal Organic</b> · Cap &amp; apron mockup</figcaption></figure>
+            <figure><img src="images/work/Herbal%20organic_3.jpeg" alt="Herbal Organic box and jar" loading="lazy"><figcaption><b>Herbal Organic</b> · Packaging mockup</figcaption></figure>
+            <figure><img src="images/work/Herbal%20organic_4.jpeg" alt="Herbal Organic paper bag and bottle" loading="lazy"><figcaption><b>Herbal Organic</b> · Bag &amp; bottle mockup</figcaption></figure>
+            <figure><img src="images/work/logo-toilet.jpg" alt="Toilet logo" loading="lazy"><figcaption><b>Toilet</b> · Typographic logo</figcaption></figure>
+          </div>
+        </div>
+
+        <!-- Posters -->
+        <div class="slider reveal" id="posters">
+          <div class="slider-stage">
+            <figure><img src="images/work/Gemini_Generated_Image_8vx3f38vx3f38vx3.jfif" alt="Joe Root number one test batsman poster" loading="lazy"><figcaption><b>Cricket</b> · Joe Root poster</figcaption></figure>
+            <figure><img src="images/work/cricket.jpeg" alt="Joe Root poster on a billboard" loading="lazy"><figcaption><b>Cricket</b> · Billboard mockup</figcaption></figure>
+            <figure><img src="images/work/Gemini_Generated_Image_ol9dmlol9dmlol9d.jfif" alt="Tottenham vs Liverpool match poster" loading="lazy"><figcaption><b>Football</b> · Match poster</figcaption></figure>
+            <figure><img src="images/work/football.jpeg" alt="Football match poster on a billboard" loading="lazy"><figcaption><b>Football</b> · Billboard mockup</figcaption></figure>
+            <figure><img src="images/work/Gemini_Generated_Image_9aycks9aycks9ayc.jfif" alt="Formula 1 finish line poster" loading="lazy"><figcaption><b>Formula 1</b> · Race poster</figcaption></figure>
+            <figure><img src="images/work/formula1.jpeg" alt="Formula 1 poster on a billboard" loading="lazy"><figcaption><b>Formula 1</b> · Billboard mockup</figcaption></figure>
+            <figure><img src="images/work/adorance-adore.jpg" alt="Adorance Adore perfume poster" loading="lazy"><figcaption><b>Adorance</b> · Adore perfume</figcaption></figure>
+            <figure><img src="images/work/adorance-aura.jpg" alt="Adorance Aura perfume poster" loading="lazy"><figcaption><b>Adorance</b> · Aura perfume</figcaption></figure>
+            <figure><img src="images/work/adorance-fateh.jpg" alt="Adorance Fateh perfume poster" loading="lazy"><figcaption><b>Adorance</b> · Fateh perfume</figcaption></figure>
+            <figure><img src="images/work/adorance-king.jpg" alt="Adorance King perfume poster" loading="lazy"><figcaption><b>Adorance</b> · King perfume</figcaption></figure>
+            <figure><img src="images/work/Burger%20House%20Special%20Menu.png" alt="Burger House special menu poster" loading="lazy"><figcaption><b>Burger House</b> · Special menu poster</figcaption></figure>
+            <figure><img src="images/work/Dolce%20Crave%20Parfait%20Delight.png" alt="Dolce Crave parfait poster" loading="lazy"><figcaption><b>Dolce Crave</b> · Parfait poster</figcaption></figure>
+            <figure><img src="images/work/poster-quaid-day.jpg" alt="Quaid-e-Azam Day poster" loading="lazy"><figcaption><b>Quaid-e-Azam Day</b> · 25 December poster</figcaption></figure>
+            <figure><img src="images/work/poster-chocolate.jpg" alt="Chocolate advertising poster" loading="lazy"><figcaption><b>Delicious Chocolate</b> · Ad poster</figcaption></figure>
+          </div>
+        </div>
+
+        <!-- Packaging (images load from the Framer site) -->
+        <div class="slider reveal" id="packaging">
+          <div class="slider-stage">
+            <figure><img src="images/work/pack-coffee-bag.webp" alt="Sunrise Roasters coffee bag packaging"><figcaption><b>Sunrise Roasters</b> · Coffee bag packaging</figcaption></figure>
+            <figure><img src="https://framerusercontent.com/images/wiKJEMnfMgzGTYr37sicxtkByl8.jpg" alt="Surgical blade product label"><figcaption><b>Dermaplaning Blades</b> · Print-ready label</figcaption></figure>
+            <figure><img src="https://framerusercontent.com/images/GkhJfmw17Q5eehve51WR25Ijjnk.png" alt="Product design concept"><figcaption><b>Product Design</b> · Concept visual</figcaption></figure>
+          </div>
         </div>
       </div>
     </section>
@@ -614,6 +531,6 @@
   </div>
 
   <!-- Our JavaScript goes at the end so the HTML loads first -->
-  <script src="script.js"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>

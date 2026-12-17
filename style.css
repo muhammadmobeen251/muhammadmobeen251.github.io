@@ -815,211 +815,187 @@ html.js .reveal.visible {
   box-shadow: 0 18px 44px -14px rgba(23, 181, 125, 0.6);
 }
 
-/* ============ 10. WORK (sideways scroll) ============ */
-.workx {
+/* ============ 10. WORK: TABS + SLIDERS ============ */
+.skill-tabs {
+  display: inline-flex;
+  flex-wrap: nowrap;                /* one row; on small screens it scrolls sideways */
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 4px;
+  padding: 5px;
+  margin-bottom: 26px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.skill-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.skill-tabs button {
+  flex: none;
+  white-space: nowrap;
+  font-size: 0.88rem;
+  padding: 9px 18px;
+  border-radius: 999px;
+  color: var(--muted);
+  transition: color 0.2s, background 0.2s;
+}
+
+.skill-tabs button:hover {
+  color: var(--cream);
+}
+
+.skill-tabs button.active {
+  color: var(--ink);
+  background: var(--cream);
+}
+
+.slider {
+  display: none;
+}
+
+.slider.active {
+  display: block;
+}
+
+.slider-viewport {
   position: relative;
-  --edge: max(var(--pad), calc((100vw - 1240px) / 2 + var(--pad)));
-}
-
-.workx__sticky {
-  position: sticky;
-  top: 0;
-  height: 100vh;
+  border-radius: 26px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(19, 168, 116, 0.22), transparent 70%),
+    #0a110e;
   overflow: hidden;
+  overflow: clip;                   /* like hidden, but never scrolls sideways */
+}
+
+/* All slides sit side by side; JS moves this row left/right */
+.slider-stage {
   display: flex;
-  flex-direction: column;
+  transition: transform 0.7s var(--ease);
+  touch-action: pan-y;
 }
 
-.workx__head {
-  padding-top: 110px;
-}
-
-.workx__viewport {
-  flex: 1;
-  min-height: 0;
+.slider-stage figure {
+  position: relative;
+  flex: 0 0 100%;
+  height: min(72vh, 640px);
+  padding: 32px 32px 76px;
   display: flex;
   align-items: center;
+  justify-content: center;
 }
 
-.workx__track {
-  display: flex;
-  gap: 36px;
-  padding: 0 var(--edge);
-  height: min(484px, 100%);
-  will-change: transform;
+.slider-stage img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;              /* never crops your design */
+  border-radius: 14px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+  cursor: zoom-in;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
-.workx__card {
-  flex: 0 0 560px;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
+.slider-stage figcaption {
+  position: absolute;
+  left: 32px;
+  bottom: 26px;
+  color: var(--muted);
+  font-size: 0.92rem;
 }
 
-.workx__card--imgtop {
-  flex-direction: column-reverse;
+.slider-stage figcaption b {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.3rem;
+  margin-right: 4px;
+  background-image: var(--ser-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-.workx__top {
-  display: flex;
-  align-items: flex-start;
-  gap: 18px;
-}
-
-.workx__num {
-  font-size: 2.75rem;
-  font-weight: 700;
+/* Arrow buttons */
+.slide-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(238, 246, 241, 0.14);
+  background: rgba(4, 11, 9, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 1.5rem;
   line-height: 1;
-  letter-spacing: -0.03em;
-  color: var(--green-hi);
+  transition: background 0.2s, color 0.2s;
 }
 
-.workx__title {
-  font-size: 1.6rem;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+.slide-btn:hover {
+  background: var(--cream);
+  color: var(--ink);
 }
 
-.workx__cat {
-  font-size: 14px;
+.slide-btn.prev { left: 18px; }
+.slide-btn.next { right: 18px; }
+
+/* "3 / 8" counter */
+.slide-count {
+  position: absolute;
+  right: 28px;
+  bottom: 24px;
+  font-family: var(--serif);
+  font-size: 1.3rem;
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
-.workx__tools-label {
-  margin-top: 14px;
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.workx__tools {
-  font-size: 14px;
-  color: var(--muted);
-}
-
-.workx__media {
+/* Thumbnails under the slider */
+.slide-thumbs {
   position: relative;
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  border-radius: 22px;
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--green-lo) transparent;
+}
+
+.slide-thumbs button {
+  flex: 0 0 auto;
+  width: 74px;
+  height: 74px;
+  border-radius: 14px;
   border: 1px solid var(--line);
   overflow: hidden;
-  background: linear-gradient(150deg, #0c1c16, #06100d);
-  text-align: left;
+  background: #0a110e;
+  opacity: 0.45;
+  transition: opacity 0.25s, border-color 0.25s;
 }
 
-.workx__media img {
+.slide-thumbs button img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.9s var(--ease);
 }
 
-.workx__media:hover img {
-  transform: scale(1.05);
+.slide-thumbs button:hover {
+  opacity: 0.85;
 }
 
-.workx__tag {
-  position: absolute;
-  top: 16px;
-  left: 16px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.workx__cta {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  padding: 9px 16px;
-  border-radius: 999px;
-  background: var(--cream);
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 600;
-  transition: background 0.3s, color 0.3s;
-}
-
-.workx__media:hover .workx__cta {
-  background: var(--green-hi);
-  color: #fff;
-}
-
-.workx__end {
-  flex: 0 0 380px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 22px;
-}
-
-.workx__end p {
-  font-size: 2.4rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.workx__foot {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  padding-bottom: 34px;
-}
-
-.workx__hint {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 12px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.workx__hint-track {
-  position: relative;
-  width: 17px;
-  height: 26px;
-  border: 1px solid var(--faint);
-  border-radius: 10px;
-}
-
-.workx__hint-dot {
-  position: absolute;
-  left: 50%;
-  top: 5px;
-  width: 3px;
-  height: 6px;
-  margin-left: -1.5px;
-  border-radius: 2px;
-  background: var(--cream);
-  animation: wheel 1.6s ease-in-out infinite;
-}
-
-.workx__progress {
-  width: 260px;
-  height: 2px;
-  background: var(--line);
-  overflow: hidden;
-}
-
-.workx__progress span {
-  display: block;
-  width: 0;
-  height: 100%;
-  background: linear-gradient(90deg, var(--green-lo), var(--green-glow));
+.slide-thumbs button.active {
+  opacity: 1;
+  border-color: var(--green-hi);
 }
 
 /* ============ 11. 3D MODELS ============ */
@@ -1862,56 +1838,23 @@ model-viewer {
     padding: 13px 22px;
   }
 
-  /* Work: plain swipe row instead of the pinned sideways scroll */
-  .workx {
-    height: auto !important;
+  .slider-stage figure {
+    height: 58vh;
+    padding: 16px 16px 66px;
   }
 
-  .workx__sticky {
-    position: static;
-    height: auto;
-    overflow: visible;
-    padding-bottom: 40px;
+  .slider-stage figcaption {
+    left: 18px;
+    right: 70px;
   }
 
-  .workx__viewport {
-    display: block;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    padding: 36px 0 24px;
+  .slide-btn {
+    width: 40px;
+    height: 40px;
   }
 
-  .workx__viewport::-webkit-scrollbar {
-    display: none;
-  }
-
-  .workx__track {
-    height: auto;
-    transform: none !important;
-    padding: 0 var(--pad);
-    gap: 18px;
-    width: max-content;
-  }
-
-  .workx__card {
-    flex: 0 0 min(82vw, 420px);
-    height: auto;
-    scroll-snap-align: center;
-  }
-
-  .workx__media {
-    flex: none;
-    aspect-ratio: 4 / 3;
-  }
-
-  .workx__end {
-    flex: 0 0 min(70vw, 300px);
-  }
-
-  .workx__progress {
-    width: 120px;
-  }
+  .slide-btn.prev { left: 10px; }
+  .slide-btn.next { right: 10px; }
 
   .three-d-card {
     grid-template-columns: minmax(0, 1fr);
@@ -2040,13 +1983,6 @@ model-viewer {
     padding: 28px 24px;
   }
 
-  .workx__end p {
-    font-size: 1.8rem;
-  }
-
-  .workx__hint {
-    font-size: 10px;
-  }
 }
 
 /* People who prefer less motion get a still page */

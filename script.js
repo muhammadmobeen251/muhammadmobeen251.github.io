@@ -3,7 +3,6 @@
 // =========================================================
 const root = document.documentElement;
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const isDesktop = () => window.matchMedia("(min-width: 901px)").matches;
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 
 // ============ 1. WELCOME SCREEN ============
@@ -84,6 +83,11 @@ counter.observe(document.getElementById("stats"));
 // ============ 7. HERO: CURSOR SHOWS THE ORIGINAL COLOURS ============
 const hero = document.getElementById("home");
 const portrait = document.getElementById("heroPortrait");
+const colourPhoto = portrait.querySelector("img");
+// If images/profile-cutout.png is missing on the server, the colour can't show
+colourPhoto.addEventListener("error", () =>
+  console.warn("Colour photo not found: upload images/profile-cutout.png next to profile.jpg")
+);
 hero.addEventListener("pointermove", (e) => {
   const r = portrait.getBoundingClientRect();
   portrait.style.setProperty("--mx", `${e.clientX - r.left}px`);
@@ -127,35 +131,92 @@ function updateStatement() {
   words.forEach((w, i) => w.classList.toggle("on", i < lit));
 }
 
-// ============ 9. WORK: SIDEWAYS SCROLL ============
-const work = document.getElementById("work");
-const workTrack = document.getElementById("workTrack");
-const workViewport = work.querySelector(".workx__viewport");
-const workProgress = document.getElementById("workProgress");
-let workDistance = 0;
+// Lightbox elements (used by the sliders below and section 12)
+const lightbox = document.getElementById("lightbox");
+const lbImg = document.getElementById("lbImg");
+const lbCaption = document.getElementById("lbCaption");
 
-function sizeWork() {
-  if (isDesktop()) {
-    workDistance = Math.max(workTrack.scrollWidth - window.innerWidth, 0);
-    work.style.height = `${workDistance + window.innerHeight}px`;
-  } else {
-    work.style.height = "";
-    workTrack.style.transform = "";
-  }
-}
+// ============ 9. WORK: SKILL TABS + SLIDERS ============
+// Each tab shows the slider whose id matches data-panel
+const tabs = document.querySelectorAll(".skill-tabs button");
+tabs.forEach((tab) => {
+  tab.addEventListener("click", () => {
+    tabs.forEach((t) => t.classList.remove("active"));
+    tab.classList.add("active");
+    document.querySelectorAll(".slider").forEach((s) => s.classList.remove("active"));
+    document.getElementById(tab.dataset.panel).classList.add("active");
+  });
+});
 
-function updateWork() {
-  if (isDesktop()) {
-    const top = work.getBoundingClientRect().top;
-    const p = workDistance ? clamp(-top / workDistance, 0, 1) : 0;
-    workTrack.style.transform = `translate3d(${-p * workDistance}px, 0, 0)`;
-    workProgress.style.width = `${p * 100}%`;
+// Turns every .slider into a slideshow with arrows, counter, thumbnails and swipe
+const sliders = {};
+document.querySelectorAll(".slider").forEach((slider) => {
+  const stage = slider.querySelector(".slider-stage");
+  const slides = [...stage.querySelectorAll("figure")];
+  let index = 0;
+
+  const viewport = document.createElement("div");
+  viewport.className = "slider-viewport";
+  stage.before(viewport);
+  viewport.append(stage);
+  viewport.insertAdjacentHTML("beforeend", `
+    <button class="slide-btn prev" aria-label="Previous">‹</button>
+    <button class="slide-btn next" aria-label="Next">›</button>
+    <span class="slide-count"></span>`);
+  const count = viewport.querySelector(".slide-count");
+
+  const thumbs = document.createElement("div");
+  thumbs.className = "slide-thumbs";
+  slides.forEach((fig, i) => {
+    const btn = document.createElement("button");
+    btn.setAttribute("aria-label", `Show image ${i + 1}`);
+    btn.innerHTML = `<img src="${fig.querySelector("img").getAttribute("src")}" alt="" loading="lazy">`;
+    btn.addEventListener("click", () => goTo(i));
+    thumbs.append(btn);
+  });
+  slider.append(thumbs);
+
+  function goTo(i) {
+    index = (i + slides.length) % slides.length;
+    viewport.scrollLeft = 0;
+    stage.style.transform = `translateX(-${index * 100}%)`;
+    count.textContent = `${index + 1} / ${slides.length}`;
+    thumbs.querySelectorAll("button").forEach((b, n) => b.classList.toggle("active", n === index));
+    const thumb = thumbs.children[index];
+    thumbs.scrollTo({ left: thumb.offsetLeft - thumbs.clientWidth / 2 + thumb.offsetWidth / 2, behavior: "smooth" });
   }
-}
-workViewport.addEventListener("scroll", () => {
-  if (isDesktop()) return;
-  const max = workViewport.scrollWidth - workViewport.clientWidth;
-  workProgress.style.width = `${max ? (workViewport.scrollLeft / max) * 100 : 0}%`;
+
+  viewport.querySelector(".prev").addEventListener("click", () => goTo(index - 1));
+  viewport.querySelector(".next").addEventListener("click", () => goTo(index + 1));
+
+  // Swipe on phones (and drag with a mouse); a tap opens the image full size
+  const items = slides.map((fig) => ({
+    src: fig.querySelector("img").getAttribute("src"),
+    caption: fig.querySelector("figcaption").textContent.trim(),
+  }));
+  let startX = null;
+  stage.addEventListener("pointerdown", (e) => (startX = e.clientX));
+  stage.addEventListener("pointerup", (e) => {
+    if (startX === null) return;
+    const moved = e.clientX - startX;
+    if (Math.abs(moved) > 50) goTo(index + (moved < 0 ? 1 : -1));
+    else if (e.target.tagName === "IMG") openGallery(items, index, goTo);
+    startX = null;
+  });
+
+  goTo(0);
+  sliders[slider.id] = { goTo, get index() { return index; } };
+});
+
+// Arrow keys move the slider that is on screen
+document.addEventListener("keydown", (e) => {
+  if (lightbox.classList.contains("open")) return;
+  const active = document.querySelector(".slider.active");
+  const r = document.getElementById("work").getBoundingClientRect();
+  if (!active || r.top > window.innerHeight || r.bottom < 0) return;
+  const s = sliders[active.id];
+  if (e.key === "ArrowRight") s.goTo(s.index + 1);
+  if (e.key === "ArrowLeft") s.goTo(s.index - 1);
 });
 
 // ============ 10. EXPERIENCE: TIMELINE FILLS ============
@@ -181,29 +242,19 @@ function onScroll() {
   requestAnimationFrame(() => {
     nav.classList.toggle("scrolled", window.scrollY > 40);
     updateStatement();
-    updateWork();
     updateTimeline();
     ticking = false;
   });
 }
 window.addEventListener("scroll", onScroll, { passive: true });
-window.addEventListener("resize", () => {
-  sizeWork();
-  onScroll();
-});
-window.addEventListener("load", () => {
-  sizeWork();
-  onScroll();
-});
-sizeWork();
+window.addEventListener("resize", onScroll);
+window.addEventListener("load", onScroll);
 onScroll();
 
-// ============ 12. LIGHTBOX (gallery of each work card) ============
-const lightbox = document.getElementById("lightbox");
-const lbImg = document.getElementById("lbImg");
-const lbCaption = document.getElementById("lbCaption");
+// ============ 12. LIGHTBOX (full-size view of a slider) ============
 let gallery = [];
 let lbIndex = 0;
+let lbOnClose = null;                    // keeps the slider on the same image
 
 function showImage() {
   const item = gallery[lbIndex];
@@ -211,9 +262,10 @@ function showImage() {
   lbImg.alt = item.caption;
   lbCaption.textContent = `${item.caption}  ·  ${lbIndex + 1} / ${gallery.length}`;
 }
-function openGallery(items, i = 0) {
+function openGallery(items, i = 0, onClose = null) {
   gallery = items;
   lbIndex = i;
+  lbOnClose = onClose;
   showImage();
   lightbox.classList.add("open");
   lightbox.setAttribute("aria-hidden", "false");
@@ -221,19 +273,12 @@ function openGallery(items, i = 0) {
 function closeLightbox() {
   lightbox.classList.remove("open");
   lightbox.setAttribute("aria-hidden", "true");
+  if (lbOnClose) lbOnClose(lbIndex);
 }
 function moveLightbox(step) {
   lbIndex = (lbIndex + step + gallery.length) % gallery.length;
   showImage();
 }
-
-document.querySelectorAll(".workx__card").forEach((card) => {
-  const items = [...card.querySelectorAll(".workx__gallery li")].map((li) => ({
-    src: li.dataset.src,
-    caption: li.textContent.trim(),
-  }));
-  card.querySelector(".workx__media").addEventListener("click", () => openGallery(items));
-});
 
 lightbox.querySelector(".lb-close").addEventListener("click", closeLightbox);
 lightbox.querySelector(".lb-prev").addEventListener("click", () => moveLightbox(-1));
