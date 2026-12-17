@@ -80,26 +80,6 @@ const counter = new IntersectionObserver((entries) => {
 }, { threshold: 0.4 });
 counter.observe(document.getElementById("stats"));
 
-// ============ 7. HERO: CURSOR SHOWS THE ORIGINAL COLOURS ============
-const hero = document.getElementById("home");
-const portrait = document.getElementById("heroPortrait");
-const colourPhoto = portrait.querySelector("img");
-// If images/profile-cutout.png is missing on the server, the colour can't show
-colourPhoto.addEventListener("error", () =>
-  console.warn("Colour photo not found: upload images/profile-cutout.png next to profile.jpg")
-);
-hero.addEventListener("pointermove", (e) => {
-  const r = portrait.getBoundingClientRect();
-  portrait.style.setProperty("--mx", `${e.clientX - r.left}px`);
-  portrait.style.setProperty("--my", `${e.clientY - r.top}px`);
-  hero.classList.add("is-lit");
-});
-hero.addEventListener("pointerleave", () => {
-  hero.classList.remove("is-lit");
-  portrait.style.setProperty("--mx", "50%");
-  portrait.style.setProperty("--my", "40%");
-});
-
 // ============ 8. APPROACH: WORDS LIGHT UP ============
 const statement = document.getElementById("approach");
 const statementText = document.getElementById("statementText");

@@ -22,7 +22,7 @@
   <script src="https://cdn.jsdelivr.net/npm/matter-js@0.19.0/build/matter.min.js" defer></script>
 
   <!-- Our own styles -->
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
@@ -68,17 +68,24 @@
     <section class="hero" id="home">
       <div class="hero__bg"></div>
       <div class="glow glow--hero"></div>
-      <!-- Portrait: a dark green copy, plus the original colour photo
-           (background removed) that only shows around the cursor -->
-      <div class="hero__portrait hero__portrait--dark" aria-hidden="true">
-        <img class="hero__img" src="images/profile.jpg" alt="">
-      </div>
-      <div class="hero__portrait hero__portrait--lit" id="heroPortrait" aria-hidden="true">
-        <img class="hero__img" src="images/profile-cutout.png?v=4" alt="">
-      </div>
       <div class="hero__scrim"></div>
 
       <div class="hero__frame">
+        <!-- Profile photo card (original colours) -->
+        <figure class="hero__card">
+          <div class="hero__card-photo">
+            <img src="images/profile.jpg" alt="Portrait of Muhammad Mobeen">
+          </div>
+          <figcaption class="hero__card-info">
+            <div>
+              <strong>Muhammad Mobeen</strong>
+              <span>UI/UX Designer · 3D Artist</span>
+            </div>
+            <span class="hero__card-status"><span class="dot"></span> Available</span>
+          </figcaption>
+          <span class="hero__card-tag">Islamabad, Pakistan</span>
+        </figure>
+
         <div class="hero__copy">
           <p class="eyebrow"><span class="ln"></span> UI/UX Designer · 3D Artist</p>
           <h1 class="hero__title">
@@ -94,8 +101,6 @@
           </div>
         </div>
       </div>
-
-      <p class="hero__hint"><span class="dot"></span> Move your cursor over the photo to see it in colour</p>
       <div class="hero__scroll" aria-hidden="true"><span>Scroll</span><span class="bar"></span></div>
     </section>
 
@@ -126,9 +131,7 @@
           <div class="about__stats reveal" id="stats">
             <div class="stat"><span class="stat__n"><span class="count" data-target="3">0</span>+</span><span class="stat__l">Years at Synapsify</span></div>
             <div class="stat"><span class="stat__n"><span class="count" data-target="30">0</span>+</span><span class="stat__l">Projects delivered</span></div>
-            <div class="stat"><span class="stat__n"><span class="count" data-target="9">0</span></span><span class="stat__l">Certificates</span></div>
-            <div class="stat"><span class="stat__n"><span class="count" data-target="14">0</span></span><span class="stat__l">3D models online</span></div>
-          </div>
+            <div class="stat"><span class="stat__n"><span class="count" data-target="9">0</span></span><span class="stat__l">Certificates</span></div>          </div>
           <div class="about__cta reveal">
             <a href="https://www.linkedin.com/in/muhammadmobeen250" target="_blank" rel="noopener" class="btn btn--solid">View my LinkedIn ↗</a>
           </div>
@@ -531,6 +534,6 @@
   </div>
 
   <!-- Our JavaScript goes at the end so the HTML loads first -->
-  <script src="script.js?v=4"></script>
+  <script src="script.js?v=5"></script>
 </body>
 </html>

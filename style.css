@@ -439,47 +439,6 @@ html.entered .intro {
   animation: drift 14s ease-in-out infinite alternate;
 }
 
-/* Portrait: white photo background disappears with "multiply",
-   leaving a dark green duotone face on the gradient */
-.hero__portrait {
-  position: absolute;
-  right: -3%;
-  bottom: 0;
-  height: 100%;
-  aspect-ratio: 1 / 1;
-  z-index: 1;
-}
-
-.hero__portrait--dark {
-  mix-blend-mode: multiply;
-}
-
-.hero__img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.hero__portrait--dark .hero__img {
-  filter: grayscale(1) brightness(0.7) contrast(2.2);
-}
-
-/* Original colours, only in a soft circle around the cursor */
-.hero__portrait--lit {
-  --mx: 50%;
-  --my: 40%;
-  -webkit-mask-image: radial-gradient(circle 240px at var(--mx) var(--my), #000 0%, rgba(0, 0, 0, 0.6) 50%, transparent 78%);
-  mask-image: radial-gradient(circle 240px at var(--mx) var(--my), #000 0%, rgba(0, 0, 0, 0.6) 50%, transparent 78%);
-  opacity: 0;
-  transition: opacity 0.5s;
-}
-
-.hero.is-lit .hero__portrait--lit {
-  opacity: 1;
-}
-
 .hero__scrim {
   position: absolute;
   inset: 0;
@@ -489,19 +448,113 @@ html.entered .intro {
     linear-gradient(0deg, var(--bg) 0%, rgba(2, 10, 8, 0.6) 14%, transparent 38%);
 }
 
+/* Text on the left, photo card on the right */
 .hero__frame {
   position: relative;
   z-index: 3;
   height: 100%;
-  display: flex;
-  align-items: flex-end;
-  padding: 0 var(--pad) 96px;
+  max-width: calc(1180px + var(--pad) * 2);
+  margin: 0 auto;
+  padding: 110px var(--pad) 70px;
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  grid-template-areas: "copy card";
+  align-items: center;
+  gap: 50px;
 }
 
 .hero__copy {
+  grid-area: copy;
+}
+
+/* ---- Profile photo card (original colours, glass frame) ---- */
+.hero__card {
+  grid-area: card;
+  justify-self: end;
+  position: relative;
+  width: min(380px, 100%);
+  padding: 12px;
+  border-radius: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.75), 0 0 60px -10px rgba(23, 181, 125, 0.35);
+  transform: rotate(2deg);
+  transition: transform 0.6s var(--ease), opacity 1s 0.3s;
+}
+
+.hero__card:hover {
+  transform: rotate(0deg) translateY(-6px);
+}
+
+html.js:not(.entered) .hero__card {
+  opacity: 0;
+  transform: rotate(2deg) translateY(30px);
+}
+
+.hero__card-photo {
+  aspect-ratio: 4 / 5;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.hero__card-photo img {
   width: 100%;
-  max-width: 1180px;
-  margin: 0 auto;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 15%;
+  transition: transform 0.9s var(--ease);
+}
+
+.hero__card:hover .hero__card-photo img {
+  transform: scale(1.04);
+}
+
+.hero__card-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 8px 4px;
+}
+
+.hero__card-info strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.hero__card-info div > span {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.hero__card-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(62, 240, 168, 0.3);
+  background: rgba(23, 181, 125, 0.14);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Small glass label on top of the photo */
+.hero__card-tag {
+  position: absolute;
+  top: 26px;
+  left: 26px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(4, 11, 9, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 12px;
 }
 
 .hero__title {
@@ -557,26 +610,6 @@ html.js:not(.entered) .hero__sub,
 html.js:not(.entered) .hero__cta {
   opacity: 0;
   transform: translateY(20px);
-}
-
-/* Glass hint pill (gaussian blur behind it) */
-.hero__hint {
-  position: absolute;
-  z-index: 3;
-  left: 50%;
-  bottom: 34px;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 16px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  font-size: 13px;
-  white-space: nowrap;
 }
 
 .dot {
@@ -1797,24 +1830,37 @@ model-viewer {
     display: flex;
   }
 
-  /* Hero: portrait sits behind the text */
-  .hero__portrait {
-    right: 50%;
-    transform: translateX(50%);
-    height: 78%;
-    bottom: 22%;
+  /* Hero: photo card on top, text below; hero grows with its content */
+  .hero {
+    height: auto;
+    min-height: 100svh;
   }
 
   .hero__scrim {
-    background:
-      linear-gradient(0deg, var(--bg) 0%, rgba(2, 10, 8, 0.82) 32%, rgba(2, 10, 8, 0.2) 60%, transparent 80%);
+    background: linear-gradient(0deg, var(--bg) 0%, rgba(2, 10, 8, 0.6) 30%, transparent 70%);
   }
 
   .hero__frame {
-    padding-bottom: 84px;
+    height: auto;
+    min-height: 100svh;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "card" "copy";
+    align-content: end;
+    gap: 34px;
+    padding-top: 110px;
+    padding-bottom: 70px;
   }
 
-  .hero__hint,
+  .hero__card {
+    justify-self: start;
+    width: min(280px, 72vw);
+    transform: rotate(-2deg);
+  }
+
+  html.js:not(.entered) .hero__card {
+    transform: rotate(-2deg) translateY(30px);
+  }
+
   .hero__scroll {
     display: none;
   }
@@ -1947,18 +1993,6 @@ model-viewer {
 
   .hero__sub {
     font-size: 1rem;
-  }
-
-  /* Hero grows with its text so the title never runs under the navbar */
-  .hero {
-    height: auto;
-    min-height: 100svh;
-  }
-
-  .hero__frame {
-    height: auto;
-    min-height: 100svh;
-    padding-top: 140px;
   }
 
   .hero__title {
