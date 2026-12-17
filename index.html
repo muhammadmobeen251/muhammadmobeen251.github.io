@@ -6,11 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Muhammad Mobeen | UI/UX Designer, Graphic Designer & 3D Artist</title>
   <meta name="description" content="Portfolio of Muhammad Mobeen: Google-certified UI/UX designer, graphic designer, 3D artist and decal designer based in Islamabad, Pakistan.">
+  <meta name="theme-color" content="#050706">
 
-  <!-- Fonts from Google Fonts -->
+  <!-- Fonts: Inter for text, Instrument Serif (italic) for the big headings -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 
   <!-- Google's <model-viewer> shows .glb 3D models in the browser -->
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
@@ -18,23 +19,33 @@
   <!-- Our own styles -->
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <!-- Green lightning flashes behind the fluted-glass background (drawn by script.js) -->
-  <canvas id="bgLightning" aria-hidden="true"></canvas>
-  <div class="bg-lines" aria-hidden="true"></div>
+<body class="is-loading">
 
-  <!-- ============ NAVIGATION BAR ============ -->
+  <!-- ============ LOADING SCREEN (hidden by script.js once the page is ready) ============ -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader-word"><span>Design</span><span>Create</span><span>Build</span></div>
+    <div class="loader-bar"><span id="loaderBar"></span></div>
+    <div class="loader-count" id="loaderCount">000</div>
+  </div>
+
+  <!-- Dotted grid + soft green glow behind the whole page -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- ============ NAVIGATION (floating pill) ============ -->
   <header class="navbar">
-    <a href="#home" class="logo"><span class="logo-dot"></span>Mobeen</a>
+    <a href="#home" class="logo" aria-label="Back to top">M</a>
 
     <nav class="nav-links" id="navLinks">
+      <a href="#home">Home</a>
       <a href="#work">Work</a>
       <a href="#three-d">3D</a>
       <a href="#decals">Decals</a>
       <a href="#about">About</a>
       <a href="#certifications">Certificates</a>
-      <a href="#contact" class="nav-cta">Contact</a>
     </nav>
+
+    <a href="#contact" class="nav-cta">Let's talk</a>
 
     <!-- Hamburger button: only visible on mobile -->
     <button class="menu-btn" id="menuBtn" aria-label="Open menu">
@@ -44,55 +55,48 @@
 
   <main>
 
-    <!-- ============ HERO (first screen) ============ -->
+    <!-- ============ HERO ============ -->
     <section class="hero" id="home">
-      <!-- Animated green wave lines are drawn on this canvas by script.js -->
-      <canvas id="waveCanvas" aria-hidden="true"></canvas>
-
-      <div class="hero-inner">
-        <div class="hero-text">
-          <p class="tag"><span class="pulse"></span> Available for freelance work</p>
-          <h1>
-            Designing visuals<br>
-            that <em>feel</em> <span class="gradient-text">alive.</span>
-          </h1>
-          <p class="hero-sub">
-            Hi, I'm <strong>Muhammad Mobeen</strong>, a Google-certified UI/UX designer,
-            graphic designer and 3D artist from Islamabad. I turn ideas into interfaces,
-            brands and 3D worlds.
-          </p>
-          <div class="buttons">
-            <a href="#work" class="btn btn-primary">See My Work</a>
-            <a href="#contact" class="btn btn-outline">Get in Touch</a>
-          </div>
+      <div class="hero-text">
+        <p class="eyebrow"><span class="pulse"></span> Available for freelance work</p>
+        <h1 class="hero-name">Muhammad<br><em>Mobeen</em></h1>
+        <p class="hero-role">UI/UX Designer <span>·</span> Graphic Designer <span>·</span> <em>3D Artist</em></p>
+        <p class="hero-sub">
+          Google-certified designer from Islamabad. I turn ideas into interfaces,
+          brands and 3D worlds that are not just beautiful, but meaningful.
+        </p>
+        <div class="buttons">
+          <a href="#work" class="btn btn-primary">See my work <span aria-hidden="true">→</span></a>
+          <a href="#contact" class="btn btn-ghost">Get in touch</a>
         </div>
-
-        <div class="hero-photo">
-          <div class="photo-ring">
-            <img src="images/profile.jpg" alt="Portrait of Muhammad Mobeen">
-          </div>
-          <span class="float-badge badge-1">UI/UX</span>
-          <span class="float-badge badge-2">3D</span>
-          <span class="float-badge badge-3">Branding</span>
+        <div class="hero-links">
+          <a href="https://www.linkedin.com/in/muhammadmobeen250" target="_blank" rel="noopener">LinkedIn ↗</a>
+          <a href="mailto:muhammadmobeen251@gmail.com">Email ↗</a>
+          <a href="#certifications">Certificates ↓</a>
         </div>
       </div>
 
-      <!-- Counting stats (numbers animate in script.js) -->
-      <div class="stats">
-        <div class="stat"><span class="count" data-target="3">0</span>+<p>Years at Synapsify</p></div>
-        <div class="stat"><span class="count" data-target="9">0</span><p>Certificates</p></div>
-        <div class="stat"><span class="count" data-target="30">0</span>+<p>Projects</p></div>
-      </div>
+      <figure class="hero-photo">
+        <img src="images/profile.jpg" alt="Portrait of Muhammad Mobeen">
+        <figcaption><span class="pulse"></span> Islamabad, Pakistan</figcaption>
+      </figure>
 
-      <!-- Soft glowing edge at the bottom of the hero (glass rim) -->
-      <div class="hero-edge" aria-hidden="true"><span></span></div>
+      <p class="scroll-hint" aria-hidden="true">Scroll</p>
+    </section>
+
+    <!-- ============ STATS ============ -->
+    <section class="stats reveal" aria-label="Quick facts">
+      <div class="stat"><span class="stat-num"><span class="count" data-target="3">0</span>+</span><p>Years at Synapsify</p></div>
+      <div class="stat"><span class="stat-num"><span class="count" data-target="9">0</span></span><p>Certificates</p></div>
+      <div class="stat"><span class="stat-num"><span class="count" data-target="30">0</span>+</span><p>Projects delivered</p></div>
+      <div class="stat"><span class="stat-num"><span class="count" data-target="14">0</span></span><p>3D models online</p></div>
     </section>
 
     <!-- ============ WORK: one slider per skill ============ -->
     <section class="section" id="work">
       <div class="section-head reveal">
-        <p class="tag">Portfolio</p>
-        <h2>Selected <span class="gradient-text">Work</span></h2>
+        <p class="label"><span>01</span> Portfolio</p>
+        <h2>Selected <em>work</em></h2>
         <p class="muted">Pick a skill, then use the arrows (or swipe) to see every design one by one. Click an image to view it full size.</p>
       </div>
 
@@ -197,16 +201,15 @@
 
     <!-- ============ 3D MODELING (real .glb models) ============ -->
     <section class="section" id="three-d">
+      <div class="section-head reveal">
+        <p class="label"><span>02</span> Freelance · 3D Artist</p>
+        <h2>3D <em>modeling</em></h2>
+        <p class="muted">Real-time 3D models built for games and product visuals. Drag to rotate, scroll or pinch to zoom.</p>
+      </div>
+
       <div class="three-d-card reveal">
         <div class="three-d-text">
-          <p class="tag">Freelance · 3D Artist</p>
-          <h2>3D <span class="gradient-text">Modeling</span></h2>
-          <p class="muted">
-            Real-time 3D models built for games and product visuals. Drag to rotate,
-            scroll or pinch to zoom.
-          </p>
-
-          <!-- Each button loads a different .glb file into the viewer -->
+        <!-- Each button loads a different .glb file into the viewer -->
           <div class="model-list">
             <button class="active" data-model="models/lab_test_tube_with_rack_2.glb">Lab Test Tube Rack</button>
             <button data-model="models/Office%20table.glb">Office Table</button>
@@ -248,8 +251,8 @@
     <!-- ============ DECALS SHOWCASE ============ -->
     <section class="section" id="decals">
       <div class="section-head reveal">
-        <p class="tag">Freelance · Substance Designer</p>
-        <h2>Decal <span class="gradient-text">Creation</span></h2>
+        <p class="label"><span>03</span> Freelance · Substance Designer</p>
+        <h2>Decal <em>creation</em></h2>
         <p class="muted">Realistic PBR decals for games and 3D scenes. Each decal is a full texture set. Tap the buttons to switch between its maps.</p>
       </div>
 
@@ -310,13 +313,30 @@
       </ul>
     </section>
 
+    <!-- ============ TOOLS ============ -->
+    <section class="section tools" aria-label="Tools I use">
+      <div class="section-head reveal">
+        <p class="label"><span>04</span> Toolkit</p>
+        <h2>Tools &amp; <em>software</em> I build with</h2>
+      </div>
+      <div class="marquee reveal" aria-hidden="true">
+        <div class="marquee-track">
+          <span>Figma</span><span>Photoshop</span><span>Illustrator</span><span>Blender</span><span>Substance Designer</span><span>After Effects</span><span>Canva</span><span>Midjourney</span>
+          <span>Figma</span><span>Photoshop</span><span>Illustrator</span><span>Blender</span><span>Substance Designer</span><span>After Effects</span><span>Canva</span><span>Midjourney</span>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ ABOUT + EXPERIENCE ============ -->
     <section class="section" id="about">
+      <div class="section-head reveal">
+        <p class="label"><span>05</span> About me</p>
+        <h2>Crafting visuals with <em>design &amp; detail</em></h2>
+      </div>
+
       <div class="about-card reveal">
         <img class="about-photo" src="images/profile.jpg" alt="Muhammad Mobeen" loading="lazy">
         <div class="about-text">
-          <p class="tag">About Me</p>
-          <h2>Meet <span class="gradient-text">Mobeen</span></h2>
           <p>
             I'm a <strong>Google-certified UI/UX designer and graphic designer</strong> specializing
             in product design, posters, branding and digital experiences. I blend creativity
@@ -335,61 +355,38 @@
         </div>
       </div>
 
-      <!-- Experience timeline -->
+      <!-- Experience: one row per job, highlighted on hover -->
       <div class="timeline reveal">
         <h3>Experience</h3>
-        <div class="tl-item">
-          <span class="tl-date">Present</span>
-          <div><h4>3D Artist &amp; Decal Designer</h4><p>Freelance</p></div>
-        </div>
-        <div class="tl-item">
-          <span class="tl-date">2025 – Present</span>
-          <div><h4>Associate Graphic Designer</h4><p>Synapsify · Website banners, social media posts and UI elements</p></div>
-        </div>
-        <div class="tl-item">
-          <span class="tl-date">2023 – Present</span>
-          <div><h4>Data Annotator</h4><p>Synapsify · Labeling image, text, audio and video data for AI</p></div>
-        </div>
-        <div class="tl-item">
-          <span class="tl-date">2022 – 2023</span>
-          <div><h4>Data Entry Specialist</h4><p>Impex</p></div>
-        </div>
-        <div class="tl-item">
-          <span class="tl-date">2020 – 2022</span>
-          <div><h4>ICS</h4><p>Superior College</p></div>
-        </div>
+        <div class="tl-item"><span class="tl-date">Present</span><h4>3D Artist &amp; Decal Designer</h4><p>Freelance</p></div>
+        <div class="tl-item"><span class="tl-date">2025 – Present</span><h4>Associate Graphic Designer</h4><p>Synapsify · Website banners, social media posts and UI elements</p></div>
+        <div class="tl-item"><span class="tl-date">2023 – Present</span><h4>Data Annotator</h4><p>Synapsify · Labeling image, text, audio and video data for AI</p></div>
+        <div class="tl-item"><span class="tl-date">2022 – 2023</span><h4>Data Entry Specialist</h4><p>Impex</p></div>
+        <div class="tl-item"><span class="tl-date">2020 – 2022</span><h4>ICS</h4><p>Superior College</p></div>
       </div>
     </section>
 
     <!-- ============ SERVICES ============ -->
     <section class="section" id="services">
       <div class="section-head reveal">
-        <p class="tag">Services</p>
-        <h2>What I Can Do <span class="gradient-text">For You</span></h2>
+        <p class="label"><span>06</span> Services</p>
+        <h2>What I can do <em>for you</em></h2>
       </div>
       <div class="services">
-        <div class="service reveal"><span class="service-icon">◐</span><h3>UI/UX Design</h3><p>Intuitive, user-first interfaces for websites, apps and games, from wireframes to polished screens.</p></div>
-        <div class="service reveal"><span class="service-icon">◆</span><h3>Branding &amp; Logos</h3><p>Logos and brand assets that give businesses a consistent, memorable identity.</p></div>
-        <div class="service reveal"><span class="service-icon">▣</span><h3>Posters &amp; Social Media</h3><p>Scroll-stopping posters, banners and campaign visuals that follow brand guidelines.</p></div>
-        <div class="service reveal"><span class="service-icon">⬡</span><h3>3D Modeling</h3><p>Game-ready 3D models and product visuals that bring ideas to life.</p></div>
-        <div class="service reveal"><span class="service-icon">✦</span><h3>Decal Creation</h3><p>PBR decals (color, normal, opacity, roughness) like fingerprints and glass cracks for realistic scenes.</p></div>
-        <div class="service reveal"><span class="service-icon">◎</span><h3>Data Annotation</h3><p>Precise labeling of images, text, audio and video to help AI models learn accurately.</p></div>
-      </div>
-
-      <!-- Moving text strip -->
-      <div class="marquee" aria-hidden="true">
-        <div class="marquee-track">
-          <span>UI/UX Design</span><span>Branding</span><span>Poster Design</span><span>Game UI</span><span>3D Modeling</span><span>Decals</span>
-          <span>UI/UX Design</span><span>Branding</span><span>Poster Design</span><span>Game UI</span><span>3D Modeling</span><span>Decals</span>
-        </div>
+        <div class="service reveal"><span class="service-num">01</span><h3>UI/UX Design</h3><p>Intuitive, user-first interfaces for websites, apps and games, from wireframes to polished screens.</p></div>
+        <div class="service reveal"><span class="service-num">02</span><h3>Branding &amp; Logos</h3><p>Logos and brand assets that give businesses a consistent, memorable identity.</p></div>
+        <div class="service reveal"><span class="service-num">03</span><h3>Posters &amp; Social Media</h3><p>Scroll-stopping posters, banners and campaign visuals that follow brand guidelines.</p></div>
+        <div class="service reveal"><span class="service-num">04</span><h3>3D Modeling</h3><p>Game-ready 3D models and product visuals that bring ideas to life.</p></div>
+        <div class="service reveal"><span class="service-num">05</span><h3>Decal Creation</h3><p>PBR decals (color, normal, opacity, roughness) like fingerprints and glass cracks for realistic scenes.</p></div>
+        <div class="service reveal"><span class="service-num">06</span><h3>Data Annotation</h3><p>Precise labeling of images, text, audio and video to help AI models learn accurately.</p></div>
       </div>
     </section>
 
     <!-- ============ CERTIFICATIONS ============ -->
     <section class="section" id="certifications">
       <div class="section-head reveal">
-        <p class="tag">Learning</p>
-        <h2>Certifications</h2>
+        <p class="label"><span>07</span> Learning</p>
+        <h2><em>Certifications</em></h2>
       </div>
 
       <!-- Two big ones first -->
@@ -420,12 +417,12 @@
     <!-- ============ CONTACT ============ -->
     <section class="section contact" id="contact">
       <div class="contact-card reveal">
-        <p class="tag">Contact</p>
-        <h2>Let's create something<br><span class="gradient-text">great together.</span></h2>
+        <p class="label"><span>08</span> Contact</p>
+        <h2>Let's create something<br><em>great together.</em></h2>
         <p class="muted">Based in Islamabad, Pakistan. Open to freelance and full-time work.</p>
         <div class="buttons">
           <a href="mailto:muhammadmobeen251@gmail.com" class="btn btn-primary">muhammadmobeen251@gmail.com</a>
-          <a href="https://www.linkedin.com/in/muhammadmobeen250" target="_blank" rel="noopener" class="btn btn-outline">LinkedIn ↗</a>
+          <a href="https://www.linkedin.com/in/muhammadmobeen250" target="_blank" rel="noopener" class="btn btn-ghost">LinkedIn ↗</a>
         </div>
       </div>
     </section>

@@ -15,50 +15,42 @@ navLinks.querySelectorAll("a").forEach((link) => {
   });
 });
 
-// ============ 2. BLUE WAVE LINES IN THE HERO ============
-// We draw several sine waves on a <canvas> and move them a little every frame.
-const canvas = document.getElementById("waveCanvas");
-const ctx = canvas.getContext("2d");
+// ============ 2. LOADING SCREEN ============
+// Counts 000 -> 100 while the page loads, then fades away (at least ~1.6 s so it can be seen).
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const loader = document.getElementById("loader");
+const loaderCount = document.getElementById("loaderCount");
+const loaderBar = document.getElementById("loaderBar");
+const loaderStart = performance.now();
+const loaderMin = reduceMotion ? 0 : 1600;
+let pageLoaded = false;
+window.addEventListener("load", () => (pageLoaded = true));
+setTimeout(() => (pageLoaded = true), 6000);       // never wait more than 6 s for slow images
 
-function resizeCanvas() {
-  const ratio = window.devicePixelRatio || 1;
-  canvas.width = canvas.offsetWidth * ratio;
-  canvas.height = canvas.offsetHeight * ratio;
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0); // draw in normal CSS pixels
-}
-resizeCanvas();
-window.addEventListener("resize", resizeCanvas);
-
-function drawWaves(time) {
-  const w = canvas.offsetWidth;
-  const h = canvas.offsetHeight;
-  ctx.clearRect(0, 0, w, h);
-
-  // 6 lines, each a bit different in height, speed and color
-  for (let i = 0; i < 6; i++) {
-    ctx.beginPath();
-    const baseY = h * 0.55 + i * 18;
-    const amplitude = 40 + i * 8;
-    const speed = time * 0.0004 * (1 + i * 0.15);
-
-    for (let x = 0; x <= w; x += 8) {
-      const y = baseY + Math.sin(x * 0.004 + speed + i) * amplitude
-                      + Math.sin(x * 0.009 - speed * 1.3) * (amplitude * 0.3);
-      if (x === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-
-    const alpha = 0.5 - i * 0.07;
-    ctx.strokeStyle = i % 2 ? `rgba(47, 191, 143, ${alpha})` : `rgba(20, 120, 92, ${alpha})`;
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
+function loaderTick(now) {
+  const t = Math.min((now - loaderStart) / loaderMin, 1);
+  // run to 90 on time, the last 10 only once everything has loaded
+  const pct = Math.round(pageLoaded ? Math.max(90 * t, 90) + 10 * t : 90 * t);
+  loaderCount.textContent = String(Math.min(pct, 100)).padStart(3, "0");
+  loaderBar.style.width = `${Math.min(pct, 100)}%`;
+  if (pct >= 100 && pageLoaded && t >= 1) {
+    loader.classList.add("done");
+    document.body.classList.remove("is-loading");
+    return;
   }
-
-  if (!reduceMotion) requestAnimationFrame(drawWaves);
+  requestAnimationFrame(loaderTick);
 }
-requestAnimationFrame(drawWaves);
+requestAnimationFrame(loaderTick);
 
+// ============ 2b. NAV: HIGHLIGHT THE SECTION ON SCREEN ============
+const navAnchors = [...document.querySelectorAll(".nav-links a")];
+const spy = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (!entry.isIntersecting) return;
+    navAnchors.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${entry.target.id}`));
+  });
+}, { rootMargin: "-45% 0px -50% 0px" });
+document.querySelectorAll("main section[id]").forEach((sec) => spy.observe(sec));
 // ============ 3. SCROLL ANIMATION + COUNTING STATS ============
 const observer = new IntersectionObserver(
   (entries) => {
@@ -83,7 +75,14 @@ function countUp(el) {
   }
   requestAnimationFrame(step);
 }
-document.querySelectorAll(".count").forEach(countUp);
+const countObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (!entry.isIntersecting) return;
+    entry.target.querySelectorAll(".count").forEach(countUp);
+    countObserver.unobserve(entry.target);
+  });
+}, { threshold: 0.4 });
+document.querySelectorAll(".stats").forEach((el) => countObserver.observe(el));
 
 // ============ 4. SKILL TABS ============
 // Each tab button shows the slider whose id matches data-panel
@@ -252,7 +251,7 @@ document.querySelectorAll(".decal").forEach((card) => {
   });
 });
 
-// ============ 9. NEON LIGHT THAT FOLLOWS THE MOUSE ============
+// ============ 9. SOFT GREEN LIGHT THAT FOLLOWS THE MOUSE ============
 // Only on devices with a real mouse; phones skip it.
 if (window.matchMedia("(hover: hover)").matches && !reduceMotion) {
   const glow = document.createElement("div");
@@ -265,143 +264,3 @@ if (window.matchMedia("(hover: hover)").matches && !reduceMotion) {
 
 // ============ 10. FOOTER YEAR ============
 document.getElementById("year").textContent = new Date().getFullYear();
-
-
-/* ============ GREEN LIGHTNING IN THE BACKGROUND ============ */
-// Bright, irregular storm: random gaps (sometimes quick, sometimes a long pause), random start points
-// and angles, random thickness. Each bolt flashes on/off like real lightning, plus some sheet flashes.
-(() => {
-  const cv = document.getElementById("bgLightning");
-  if (!cv || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const ctx = cv.getContext("2d");
-  const rnd = (a, b) => a + Math.random() * (b - a);
-  let W = 0, H = 0, bolts = [];
-
-  function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth; H = window.innerHeight;
-    cv.width = W * dpr; cv.height = H * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  window.addEventListener("resize", resize);
-  resize();
-
-  // jagged path from (x, y) along angle 'ang' (radians from straight down), with random branches
-  function makeBolt(x, y, len, width, ang, depth) {
-    const pts = [[x, y]];
-    const steps = Math.floor(rnd(10, 26));
-    const seg = len / steps;
-    const branches = [];
-    let px = x, py = y, a = ang;
-    for (let i = 1; i <= steps; i++) {
-      a = ang + rnd(-0.75, 0.75);                         // every kink points a different way
-      px += Math.sin(a) * seg * rnd(0.6, 1.4);
-      py += Math.cos(a) * seg * rnd(0.6, 1.4);
-      pts.push([px, py]);
-      if (depth < 2 && Math.random() < (depth ? 0.12 : 0.22)) {
-        branches.push(makeBolt(px, py, len * rnd(0.15, 0.45), width * 0.5, ang + rnd(-1.1, 1.1), depth + 1));
-      }
-    }
-    return { pts, width, branches };
-  }
-
-  // Real lightning: the bolt flashes in, vanishes, comes back on the same path a few times
-  // (return strokes), then fades out. Each bolt gets its own random on/off timeline in ms.
-  function timeline() {
-    const t = [["on", rnd(120, 260)]];
-    const strokes = Math.floor(rnd(1, 4));               // 1-3 return strokes
-    for (let k = 0; k < strokes; k++) {
-      t.push(["off", rnd(140, 380)]);
-      t.push(["on", rnd(90, 220)]);
-    }
-    t.push(["fade", rnd(500, 1100)]);
-    return t;
-  }
-
-  function alphaAt(b, now) {
-    let t = now - b.start;
-    for (const [state, dur] of b.tl) {
-      if (t < dur) {
-        if (state === "on") return rnd(0.85, 1);
-        if (state === "off") return 0;
-        return 1 - t / dur;                               // fade
-      }
-      t -= dur;
-    }
-    return -1;                                            // finished
-  }
-
-  function addBolt() {
-    const fromSide = Math.random() < 0.25;              // some strikes enter from the left/right edge
-    const x = fromSide ? (Math.random() < 0.5 ? -20 : W + 20) : rnd(0.03, 0.97) * W;
-    const y = fromSide ? rnd(0, 0.5) * H : -20;
-    const ang = fromSide ? (x < 0 ? rnd(0.6, 1.4) : rnd(-1.4, -0.6)) : rnd(-0.45, 0.45);
-    bolts.push({
-      bolt: makeBolt(x, y, H * rnd(0.35, 1.05), rnd(2.2, 4.6), ang, 0),
-      start: performance.now(),
-      tl: timeline(),
-      glow: rnd(0.6, 1),
-    });
-  }
-
-  function storm() {
-    const r = Math.random();
-    if (r < 0.12) {
-      sheets.push({ start: performance.now(), tl: timeline(), glow: rnd(0.4, 0.8) });  // sheet lightning: glow only
-    } else {
-      addBolt();
-      const extra = r > 0.82 ? Math.floor(rnd(1, 3)) : 0; // sometimes a second/third strike nearby in time
-      for (let k = 0; k < extra; k++) setTimeout(addBolt, rnd(500, 1600));
-    }
-    // irregular gaps: sometimes quick, usually a few seconds, sometimes a long quiet spell
-    const gap = Math.random() < 0.2 ? rnd(1800, 3200) : Math.random() < 0.7 ? rnd(3500, 7500) : rnd(8000, 14000);
-    setTimeout(storm, gap);
-  }
-
-  function drawBolt(b, a) {
-    ctx.beginPath();
-    b.pts.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    // wide green glow pass
-    ctx.shadowBlur = 30;
-    ctx.shadowColor = `rgba(60, 255, 170, ${a * 0.6})`;
-    ctx.strokeStyle = `rgba(60, 230, 160, ${a * 0.5})`;
-    ctx.lineWidth = b.width * 2.8;
-    ctx.stroke();
-    // bright near-white core
-    ctx.shadowBlur = 14;
-    ctx.strokeStyle = `rgba(215, 255, 235, ${a * 0.7})`;
-    ctx.lineWidth = b.width * 1.2;
-    ctx.stroke();
-    b.branches.forEach((br) => drawBolt(br, a * 0.8));
-  }
-
-  let sheets = [];
-  function frame(now) {
-    ctx.clearRect(0, 0, W, H);
-    let flash = 0;
-    const live = [];
-    bolts.forEach((b) => {
-      const a = alphaAt(b, now);
-      if (a < 0) return;
-      live.push([b, a]);
-      flash = Math.max(flash, a * b.glow);
-    });
-    sheets = sheets.filter((s) => {
-      const a = alphaAt(s, now);
-      if (a < 0) return false;
-      flash = Math.max(flash, a * s.glow);
-      return true;
-    });
-    if (flash > 0) {                                      // sky lights up only while a stroke is on
-      ctx.fillStyle = `rgba(47, 210, 150, ${0.1 * flash})`;
-      ctx.fillRect(0, 0, W, H);
-    }
-    live.forEach(([b, a]) => a > 0 && drawBolt(b.bolt, a));
-    bolts = live.map(([b]) => b);
-    requestAnimationFrame(frame);
-  }
-  setTimeout(storm, rnd(400, 1500));
-  requestAnimationFrame(frame);
-})();
