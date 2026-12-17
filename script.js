@@ -80,6 +80,85 @@ const counter = new IntersectionObserver((entries) => {
 }, { threshold: 0.4 });
 counter.observe(document.getElementById("stats"));
 
+// ============ 7. HERO: FLOWING NEON LINES ============
+// Thin sine-wave lines drawn on a canvas; CSS blurs them and adds the neon glow.
+const hero = document.getElementById("home");
+const linesCanvas = document.getElementById("heroLines");
+const lctx = linesCanvas.getContext("2d");
+let linesW = 0;
+let linesH = 0;
+let heroOnScreen = true;
+
+function sizeLines() {
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  linesW = linesCanvas.offsetWidth;
+  linesH = linesCanvas.offsetHeight;
+  linesCanvas.width = linesW * ratio;
+  linesCanvas.height = linesH * ratio;
+  lctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+}
+
+function drawLines(time) {
+  lctx.clearRect(0, 0, linesW, linesH);
+  const count = linesW < 700 ? 11 : 18;          // fewer lines on phones
+  for (let i = 0; i < count; i++) {
+    const k = i / (count - 1);                    // 0 → 1 from top line to bottom line
+    const middle = Math.sin(k * Math.PI);         // 0 at the edges, 1 in the middle
+    const baseY = linesH * (0.28 + k * 0.5);
+    const amp = 28 + 46 * middle;
+    const t = time * 0.00022 * (1 + k * 0.6);
+    lctx.beginPath();
+    for (let x = 0; x <= linesW + 10; x += 10) {
+      const y = baseY
+        + Math.sin(x * 0.0034 + t + i * 0.42) * amp
+        + Math.sin(x * 0.008 - t * 1.4 + i) * amp * 0.35;
+      if (x === 0) lctx.moveTo(x, y);
+      else lctx.lineTo(x, y);
+    }
+    const alpha = 0.12 + 0.55 * middle * middle;  // the middle lines glow most
+    lctx.strokeStyle = i % 3 === 0 ? `rgba(62, 240, 168, ${alpha})` : `rgba(23, 181, 125, ${alpha * 0.8})`;
+    lctx.lineWidth = i % 3 === 0 ? 1.2 : 0.8;
+    lctx.stroke();
+  }
+}
+
+function linesLoop(time) {
+  if (heroOnScreen) drawLines(time);
+  requestAnimationFrame(linesLoop);
+}
+
+sizeLines();
+window.addEventListener("resize", sizeLines);
+new IntersectionObserver(([entry]) => (heroOnScreen = entry.isIntersecting)).observe(hero);
+if (reduceMotion) drawLines(0);                   // still picture for reduced motion
+else requestAnimationFrame(linesLoop);
+
+// ============ 7b. SMALL NEON CIRCLE THAT FOLLOWS THE MOUSE ============
+if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  const dot = document.createElement("div");
+  dot.className = "cursor-dot";
+  document.body.append(dot);
+  let x = -100, y = -100, dx = -100, dy = -100;
+
+  document.addEventListener("pointermove", (e) => {
+    x = e.clientX;
+    y = e.clientY;
+    dot.classList.add("on");
+  });
+  document.addEventListener("pointerleave", () => dot.classList.remove("on"));
+  document.addEventListener("mouseover", (e) => {
+    dot.classList.toggle("big", !!e.target.closest("a, button, .slider-stage img, .chip, .svc-pill"));
+  });
+
+  // the circle glides after the mouse instead of jumping
+  (function follow() {
+    dx += (x - dx) * (reduceMotion ? 1 : 0.35);
+    dy += (y - dy) * (reduceMotion ? 1 : 0.35);
+    dot.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+    requestAnimationFrame(follow);
+  })();
+}
+
 // ============ 8. APPROACH: WORDS LIGHT UP ============
 const statement = document.getElementById("approach");
 const statementText = document.getElementById("statementText");

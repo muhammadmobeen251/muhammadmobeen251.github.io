@@ -425,7 +425,22 @@ html.entered .intro {
 .hero__bg {
   position: absolute;
   inset: 0;
-  background: radial-gradient(120% 100% at 74% 36%, #13a874 0%, #0c8058 30%, #06392f 78%, #021a14 100%);
+  /* darker green, fading into the theme colour #06392f and then black */
+  background: radial-gradient(120% 100% at 74% 36%, #0d7351 0%, #0a5a41 24%, #06392f 55%, #03201a 80%, #020e0b 100%);
+}
+
+/* Flowing lines: a soft gaussian blur plus a neon glow; fainter on the text side */
+.hero__lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  opacity: 0.8;
+  filter: blur(1.6px) drop-shadow(0 0 6px rgba(62, 240, 168, 0.6));
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.6) 35%, #000 60%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.6) 35%, #000 60%);
+  pointer-events: none;
 }
 
 .glow--hero {
@@ -434,7 +449,7 @@ html.entered .intro {
   top: 6%;
   right: 16%;
   background: #3ef0a8;
-  opacity: 0.32;
+  opacity: 0.16;
   z-index: 0;
   animation: drift 14s ease-in-out infinite alternate;
 }
@@ -488,6 +503,82 @@ html.entered .intro {
   transform: rotate(0deg) translateY(-6px);
 }
 
+/* Neon light running around the card edge:
+   ::before is the sharp neon line, ::after its blurred glow */
+@property --neon-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.hero__card::before,
+.hero__card::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background: conic-gradient(from var(--neon-angle), rgba(62, 240, 168, 0.18) 0 60%, #3ef0a8 74%, #eafff5 80%, #3ef0a8 86%, rgba(62, 240, 168, 0.18) 96%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: neon-spin 6s linear infinite;
+}
+
+.hero__card::before {
+  inset: -1px;
+  padding: 2px;
+  border-radius: 31px;
+}
+
+.hero__card::after {
+  inset: -10px;
+  padding: 10px;
+  border-radius: 40px;
+  filter: blur(7px);
+  opacity: 0.85;
+}
+
+@keyframes neon-spin {
+  to { --neon-angle: 360deg; }
+}
+
+/* ---- Small neon circle that follows the mouse ---- */
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 400;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: var(--green-glow);
+  box-shadow: 0 0 10px 2px rgba(62, 240, 168, 0.8), 0 0 26px 6px rgba(62, 240, 168, 0.3);
+  pointer-events: none;
+  opacity: 0;
+  transition: width 0.25s var(--ease), height 0.25s var(--ease), margin 0.25s var(--ease),
+    background 0.25s, border-color 0.25s, opacity 0.3s;
+}
+
+.cursor-dot.on {
+  opacity: 1;
+}
+
+/* Over links and buttons it opens into a ring */
+.cursor-dot.big {
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  background: rgba(62, 240, 168, 0.1);
+  border-color: rgba(62, 240, 168, 0.9);
+}
+
+@media (hover: none) {
+  .cursor-dot {
+    display: none;
+  }
+}
+
 html.js:not(.entered) .hero__card {
   opacity: 0;
   transform: rotate(2deg) translateY(30px);
@@ -514,6 +605,7 @@ html.js:not(.entered) .hero__card {
 
 .hero__card-info {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 12px;

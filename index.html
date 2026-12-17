@@ -22,7 +22,7 @@
   <script src="https://cdn.jsdelivr.net/npm/matter-js@0.19.0/build/matter.min.js" defer></script>
 
   <!-- Our own styles -->
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 
@@ -67,6 +67,8 @@
     <!-- ============ HERO ============ -->
     <section class="hero" id="home">
       <div class="hero__bg"></div>
+      <!-- Thin flowing neon lines (drawn by script.js), softly blurred -->
+      <canvas class="hero__lines" id="heroLines" aria-hidden="true"></canvas>
       <div class="glow glow--hero"></div>
       <div class="hero__scrim"></div>
 
@@ -534,6 +536,6 @@
   </div>
 
   <!-- Our JavaScript goes at the end so the HTML loads first -->
-  <script src="script.js?v=5"></script>
+  <script src="script.js?v=6"></script>
 </body>
 </html>
