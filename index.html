@@ -1,541 +1,480 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-  <!-- Basic page setup -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Muhammad Mobeen | UI/UX Designer, Graphic Designer & 3D Artist</title>
+  <title>Muhammad Mobeen | UI/UX Designer, Graphic Designer &amp; 3D Artist</title>
   <meta name="description" content="Portfolio of Muhammad Mobeen: Google-certified UI/UX designer, graphic designer, 3D artist and decal designer based in Islamabad, Pakistan.">
-  <meta name="theme-color" content="#040b09">
+  <meta name="theme-color" content="#0b0b0b">
 
-  <!-- Tells the CSS that JavaScript is on (the welcome screen only shows then) -->
-  <script>document.documentElement.classList.add("js");</script>
-
-  <!-- Fonts: Sora (text), Instrument Serif (italic accent words), Mr Dafoe (signature) -->
+  <!-- Fonts: League Gothic (big headings), Geist (text), Geist Mono (labels) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=Mr+Dafoe&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=League+Gothic&display=swap" rel="stylesheet">
 
   <!-- Google's <model-viewer> shows .glb 3D models in the browser -->
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
-  <!-- Matter.js: tiny physics engine for the falling "skills" pills -->
-  <script src="https://cdn.jsdelivr.net/npm/matter-js@0.19.0/build/matter.min.js" defer></script>
 
-  <!-- Our own styles -->
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
-  <!-- ============ WELCOME SCREEN (click to enter) ============ -->
-  <div class="intro" id="intro">
-    <div class="intro__top">
-      <span class="sig">Mobeen</span>
-      <span class="intro__year">Portfolio · <span class="year"></span></span>
-    </div>
-    <div class="intro__marquee" aria-hidden="true">
-      <div class="intro__track">
-        <span>Muhammad Mobeen <i>·</i></span><span>Muhammad Mobeen <i>·</i></span><span>Muhammad Mobeen <i>·</i></span><span>Muhammad Mobeen <i>·</i></span>
-        <span>Muhammad Mobeen <i>·</i></span><span>Muhammad Mobeen <i>·</i></span><span>Muhammad Mobeen <i>·</i></span><span>Muhammad Mobeen <i>·</i></span>
-      </div>
-    </div>
-    <button class="intro__btn" id="introBtn" onclick="document.documentElement.classList.add('entered')">Welcome</button>
-    <p class="intro__hint">Click to enter</p>
-  </div>
-
-  <!-- ============ NAVIGATION ============ -->
-  <header class="nav" id="nav">
-    <div class="nav__bar">
-      <a href="#top" class="nav__brand" aria-label="Back to top"><span class="sig">Mobeen</span></a>
-      <nav class="nav__links" id="navLinks">
-        <a href="#approach">Approach</a>
-        <a href="#about">About</a>
-        <a href="#services">Skills</a>
-        <a href="#work">Work</a>
-        <a href="#three-d">3D</a>
-        <a href="#experience">Experience</a>
-        <a href="#contact">Contact</a>
-      </nav>
-      <a href="#contact" class="nav__cta">Let's talk</a>
-      <button class="nav__toggle" id="menuBtn" aria-label="Open menu" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
+  <!-- ============ HEADER ============ -->
+  <header class="top">
+    <a href="#home" class="logo" aria-label="Back to top">MM</a>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="panel">Menu <i></i></button>
   </header>
 
-  <main id="top">
+  <!-- slide-in menu -->
+  <div class="scrim" id="scrim"></div>
+  <aside class="panel" id="panel" aria-hidden="true">
+    <button class="panel__close" id="menuClose">Close ✕</button>
+    <span class="panel__pill">✦ Open for projects</span>
+    <nav class="panel__links">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#skills">Skills</a>
+      <a href="#models">3D Models</a>
+      <a href="#decals">Decals</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <p class="panel__small">Business enquiry</p>
+    <div class="panel__info"><a href="mailto:muhammadmobeen251@gmail.com">E. muhammadmobeen251@gmail.com</a></div>
+    <p class="panel__small">Social</p>
+    <div class="panel__soc">
+      <a href="https://www.linkedin.com/in/muhammadmobeen250" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="#certificates">Certificates</a>
+    </div>
+  </aside>
+
+  <main>
 
     <!-- ============ HERO ============ -->
     <section class="hero" id="home">
       <div class="hero__bg"></div>
-      <!-- Thin flowing neon lines (drawn by script.js), softly blurred -->
-      <canvas class="hero__lines" id="heroLines" aria-hidden="true"></canvas>
-      <div class="glow glow--hero"></div>
-      <div class="hero__scrim"></div>
 
-      <div class="hero__frame">
-        <!-- Profile photo card (original colours) -->
-        <figure class="hero__card">
-          <div class="hero__card-photo">
-            <img src="images/profile.jpg" alt="Portrait of Muhammad Mobeen">
-          </div>
-          <figcaption class="hero__card-info">
-            <div>
-              <strong>Muhammad Mobeen</strong>
-              <span>UI/UX Designer · 3D Artist</span>
+      <!-- the lanyard (drawn on the canvas) and the badge card hanging from it -->
+      <div class="lanyard" id="lanyard">
+        <canvas id="cord"></canvas>
+        <figure class="badge" id="badge" aria-label="Muhammad Mobeen ID badge. Drag it to reveal the photo.">
+          <div class="badge__body">
+            <span class="badge__hole"></span>
+            <div class="badge__head"><span>Mobeen Portfolio</span><small class="year"></small></div>
+            <div class="badge__photo">
+              <img class="ph-sil" src="images/silhouette-720.jpg" alt="" draggable="false">
+              <img class="ph-real" src="images/profile.jpg" alt="Muhammad Mobeen" draggable="false">
+              <span class="badge__tip">Pull to reveal</span>
             </div>
-            <span class="hero__card-status"><span class="dot"></span> Available</span>
-          </figcaption>
-          <span class="hero__card-tag">Islamabad, Pakistan</span>
+            <span class="badge__open">Open for projects</span>
+            <p class="badge__name">Mobeen</p>
+            <p class="badge__role">UI/UX Designer · 3D Artist</p>
+            <div class="badge__foot">
+              <span>in/muhammadmobeen250</span>
+              <span class="barcode" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            </div>
+          </div>
         </figure>
+      </div>
+      <span class="hero__hint" id="hint">Drag the badge</span>
 
-        <div class="hero__copy">
-          <p class="eyebrow"><span class="ln"></span> UI/UX Designer · 3D Artist</p>
-          <h1 class="hero__title">
-            <span class="line"><span>Turning ideas</span></span>
-            <span class="line"><span>into <em class="ser">interfaces,</em></span></span>
-            <span class="line"><span>brands &amp;</span></span>
-            <span class="line"><span>3D worlds.</span></span>
-          </h1>
-          <p class="hero__sub">Google-certified designer from Islamabad. I craft interfaces, brands, posters and game-ready 3D that are not just beautiful, but meaningful.</p>
-          <div class="hero__cta">
-            <a href="#work" class="btn btn--solid">View work</a>
-            <a href="#contact" class="btn">Get in touch</a>
+      <div class="hero__where">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="#0b0b0b" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.8 3 2.8 16 0 19M12 2.5c-2.8 3-2.8 16 0 19"/></svg></span>
+        <span>Based in Islamabad,<br>working globally</span>
+      </div>
+      <p class="hero__intro">UI/UX &amp; graphic designer and 3D artist. <b>I design interfaces, brands and game-ready 3D</b> that look sharp and work even sharper.</p>
+      <h1 class="hero__name disp"><span>Muhammad</span><span>Mobeen</span></h1>
+    </section>
+
+    <!-- ============ 01 WORK ============ -->
+    <section class="sec work" id="work">
+      <div class="wrap">
+        <div class="work__head reveal">
+          <span class="label sec__label">(01) Work</span>
+        </div>
+        <div class="filters reveal" id="filters">
+          <button class="active" data-cat="uiux">UI/UX</button>
+          <button data-cat="game">Game UI</button>
+          <button data-cat="logo">Logos</button>
+          <button data-cat="poster">Posters</button>
+          <button data-cat="pack">Packaging</button>
+        </div>
+
+        <!-- tiles stay in sequence (design, then its mockup); script.js spreads them over the columns -->
+        <div class="masonry" id="masonry">
+          <figure class="tile" data-cat="uiux"><img src="images/work/Travel%20App%20.jpeg" alt="Wanderlust Pakistan travel app overview" loading="lazy"><figcaption>Wanderlust Pakistan · Overview <span>UI/UX</span></figcaption></figure>
+          <figure class="tile" data-cat="uiux"><img src="images/work/Login.jpeg" alt="Travel app login screen" loading="lazy"><figcaption>Screen 1 · Login <span>UI/UX</span></figcaption></figure>
+          <figure class="tile" data-cat="uiux"><img src="images/work/Signup.jpeg" alt="Travel app sign up screen" loading="lazy"><figcaption>Screen 2 · Sign up <span>UI/UX</span></figcaption></figure>
+          <figure class="tile" data-cat="uiux"><img src="images/work/Home.jpeg" alt="Travel app home and explore screen" loading="lazy"><figcaption>Screen 3 · Home &amp; explore <span>UI/UX</span></figcaption></figure>
+          <figure class="tile" data-cat="uiux"><img src="images/work/Booking.jpeg" alt="Travel app details and booking screen" loading="lazy"><figcaption>Screen 4 · Details &amp; booking <span>UI/UX</span></figcaption></figure>
+          <figure class="tile" data-cat="uiux"><img src="images/work/Travel%20Website%20Screen%20.jpeg" alt="Wanderlust Pakistan website on a laptop" loading="lazy"><figcaption>Desktop website <span>UI/UX</span></figcaption></figure>
+          <figure class="tile" data-cat="uiux"><img src="images/work/ui-mobile-login.png" alt="Mobile login page design" loading="lazy"><figcaption>Mobile login · Design <span>UI/UX</span></figcaption></figure>
+          <figure class="tile" data-cat="uiux"><img src="images/work/Mobile%20Screen%20Login%20.jpeg" alt="Mobile login page phone mockup" loading="lazy"><figcaption>Mobile login · Mockup <span>UI/UX</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/work/game-blank-button.png" alt="Junkyard Master Loading screen" loading="lazy"><figcaption>Loading · Screen <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/work/Loading_1.jpeg" alt="Junkyard Master Loading phone mockup" loading="lazy"><figcaption>Loading · Mockup <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/work/game-sign-in.png" alt="Junkyard Master Sign in / connecting screen" loading="lazy"><figcaption>Sign in / connecting · Screen <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/work/login_game_2.jpeg" alt="Junkyard Master Sign in / connecting phone mockup" loading="lazy"><figcaption>Sign in / connecting · Mockup <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/work/game-group-71.png" alt="Junkyard Master Entering the junkyard screen" loading="lazy"><figcaption>Entering the junkyard · Screen <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/work/junkyardGAME_3.jpeg" alt="Junkyard Master Entering the junkyard phone mockup" loading="lazy"><figcaption>Entering the junkyard · Mockup <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/work/game-group-74.png" alt="Junkyard Master Spin machine screen" loading="lazy"><figcaption>Spin machine · Screen <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/work/machine_4.jpeg" alt="Junkyard Master Spin machine phone mockup" loading="lazy"><figcaption>Spin machine · Mockup <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/work/game-group-73.png" alt="Junkyard Master Upgrades screen" loading="lazy"><figcaption>Upgrades · Screen <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/work/upgrades_5.jpeg" alt="Junkyard Master Upgrades phone mockup" loading="lazy"><figcaption>Upgrades · Mockup <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/work/game-group-75.png" alt="Junkyard Master Choice dialog screen" loading="lazy"><figcaption>Choice dialog · Screen <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/work/Dialog_6.jpeg" alt="Junkyard Master Choice dialog phone mockup" loading="lazy"><figcaption>Choice dialog · Mockup <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/work/game-group-76.png" alt="Junkyard Master Attacking screen" loading="lazy"><figcaption>Attacking · Screen <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/work/attacking_7.jpeg" alt="Junkyard Master Attacking phone mockup" loading="lazy"><figcaption>Attacking · Mockup <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/work/game-group-77.png" alt="Junkyard Master Raiding screen" loading="lazy"><figcaption>Raiding · Screen <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/work/raiding_8.jpeg" alt="Junkyard Master Raiding phone mockup" loading="lazy"><figcaption>Raiding · Mockup <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/work/game-group-78.png" alt="Junkyard Master Big win screen" loading="lazy"><figcaption>Big win · Screen <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/work/win_9.jpeg" alt="Junkyard Master Big win phone mockup" loading="lazy"><figcaption>Big win · Mockup <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/work/logo-leopard.jpg" alt="Leopard Courier · Logo" loading="lazy"><figcaption>Leopard Courier · Logo <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/work/Leopard_1.jpeg" alt="Leopard Courier · Storefront" loading="lazy"><figcaption>Leopard Courier · Storefront <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/work/Leopard_2.jpeg" alt="Leopard Courier · Uniform and van" loading="lazy"><figcaption>Leopard Courier · Uniform &amp; van <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/work/Leopard_3.jpeg" alt="Leopard Courier · Delivery bag" loading="lazy"><figcaption>Leopard Courier · Delivery bag <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/work/Leopard_4.jpeg" alt="Leopard Courier · Cap" loading="lazy"><figcaption>Leopard Courier · Cap <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/work/logo-wine.jpg" alt="Wine · Wordmark" loading="lazy"><figcaption>Wine · Wordmark <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/work/Wine_1.jpeg" alt="Wine · Storefront" loading="lazy"><figcaption>Wine · Storefront <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/work/Wine_2.jpeg" alt="Wine · Bottle and box" loading="lazy"><figcaption>Wine · Bottle &amp; box <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/work/logo-herbal.jpg" alt="Herbal Organic · Logo" loading="lazy"><figcaption>Herbal Organic · Logo <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/work/Herbal%20organic_1.jpeg" alt="Herbal Organic · Storefront" loading="lazy"><figcaption>Herbal Organic · Storefront <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/work/Herbal%20organic_2.jpeg" alt="Herbal Organic · Cap and apron" loading="lazy"><figcaption>Herbal Organic · Cap &amp; apron <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/work/Herbal%20organic_3.jpeg" alt="Herbal Organic · Box and jar" loading="lazy"><figcaption>Herbal Organic · Box &amp; jar <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/work/Herbal%20organic_4.jpeg" alt="Herbal Organic · Bag and bottle" loading="lazy"><figcaption>Herbal Organic · Bag &amp; bottle <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/work/logo-toilet.jpg" alt="Toilet · Typographic logo" loading="lazy"><figcaption>Toilet · Typographic logo <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/work/Gemini_Generated_Image_8vx3f38vx3f38vx3.jfif" alt="Cricket · Joe Root poster" loading="lazy"><figcaption>Cricket · Joe Root poster <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/work/cricket.jpeg" alt="Cricket · Billboard mockup" loading="lazy"><figcaption>Cricket · Billboard mockup <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/work/Gemini_Generated_Image_ol9dmlol9dmlol9d.jfif" alt="Football · Match poster" loading="lazy"><figcaption>Football · Match poster <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/work/football.jpeg" alt="Football · Billboard mockup" loading="lazy"><figcaption>Football · Billboard mockup <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/work/Gemini_Generated_Image_9aycks9aycks9ayc.jfif" alt="Formula 1 · Race poster" loading="lazy"><figcaption>Formula 1 · Race poster <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/work/formula1.jpeg" alt="Formula 1 · Billboard mockup" loading="lazy"><figcaption>Formula 1 · Billboard mockup <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/work/adorance-adore.jpg" alt="Adorance · Adore" loading="lazy"><figcaption>Adorance · Adore <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/work/adorance-aura.jpg" alt="Adorance · Aura" loading="lazy"><figcaption>Adorance · Aura <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/work/adorance-fateh.jpg" alt="Adorance · Fateh" loading="lazy"><figcaption>Adorance · Fateh <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/work/adorance-king.jpg" alt="Adorance · King" loading="lazy"><figcaption>Adorance · King <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/work/Burger%20House%20Special%20Menu.png" alt="Burger House · Special menu" loading="lazy"><figcaption>Burger House · Special menu <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/work/Dolce%20Crave%20Parfait%20Delight.png" alt="Dolce Crave · Parfait" loading="lazy"><figcaption>Dolce Crave · Parfait <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/work/poster-quaid-day.jpg" alt="Quaid-e-Azam Day · 25 December" loading="lazy"><figcaption>Quaid-e-Azam Day · 25 December <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/work/poster-chocolate.jpg" alt="Delicious Chocolate · Ad poster" loading="lazy"><figcaption>Delicious Chocolate · Ad poster <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="pack"><img src="images/work/pack-coffee-bag.webp" alt="Sunrise Roasters coffee bag packaging" loading="lazy"><figcaption>Sunrise Roasters · Coffee bag <span>Packaging</span></figcaption></figure>
+          <figure class="tile hide" data-cat="pack"><img src="https://framerusercontent.com/images/wiKJEMnfMgzGTYr37sicxtkByl8.jpg" alt="Surgical blade product label" loading="lazy"><figcaption>Dermaplaning Blades · Label <span>Packaging</span></figcaption></figure>
+          <figure class="tile hide" data-cat="pack"><img src="https://framerusercontent.com/images/GkhJfmw17Q5eehve51WR25Ijjnk.png" alt="Product design concept" loading="lazy"><figcaption>Product Design · Concept <span>Packaging</span></figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 02 ABOUT ============ -->
+    <section class="sec about" id="about">
+      <div class="wrap">
+        <span class="label sec__label">(02) About</span>
+        <p class="about__lead" id="aboutLead">I turn ideas into products people enjoy. Every project is shaped end to end, from research and interface to brand, poster and 3D model, by a designer who cares about every pixel and every polygon.</p>
+        <div class="divider"></div>
+        <div class="about__grid">
+          <div class="about__text reveal">
+            <div class="est">
+              <div><svg viewBox="0 0 24 24" fill="none" stroke="#0b0b0b" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.8 3 2.8 16 0 19M12 2.5c-2.8 3-2.8 16 0 19"/></svg>EST. 2022</div>
+              <div>3+ years shaping<br>digital visuals.</div>
+            </div>
+            <p>I'm a Google-certified UI/UX designer and graphic designer at Synapsify, specializing in product design, posters, branding and social media visuals.</p>
+            <p>As a freelance 3D artist I build game-ready models in Blender and realistic PBR decals in Substance Designer, bringing the same attention to detail to every texture and every screen.</p>
+            <div class="stats" id="stats">
+              <div><b><span class="count" data-target="30">0</span><em>+</em></b><span>Projects delivered</span></div>
+              <div><b><span class="count" data-target="9">0</span></b><span>Certificates</span></div>
+            </div>
+            <a class="link-line" href="#contact">Let's connect <span class="arr">→</span></a>
           </div>
         </div>
       </div>
-      <div class="hero__scroll" aria-hidden="true"><span>Scroll</span><span class="bar"></span></div>
     </section>
 
-    <!-- ============ APPROACH (words light up as you scroll) ============ -->
-    <section class="statement" id="approach">
-      <div class="statement__sticky">
-        <div class="container">
-          <p class="eyebrow"><span class="ln"></span> <span class="num">★</span> Approach</p>
-          <p class="statement__text" id="statementText">From first sketch to final pixel. I blend creativity with strategy to craft interfaces, brands, posters and 3D worlds, built with care, clarity and an eye for <em class="ser">detail.</em></p>
+    <!-- ============ 03 SKILLS ============ -->
+    <section class="sec skills" id="skills">
+      <div class="wrap skills__grid">
+        <div class="skills__side">
+          <span class="label sec__label">(03) Skills</span>
+          <h2 class="disp big-title">Skills</h2>
+          <p>Seven ways in. Most projects use several of them.</p>
+        </div>
+        <div class="skills__list" id="skillsList">
+          <div class="skill"><small>01</small><div>UI/UX Design<span class="skill__tools">Figma · wireframes · prototypes · user flows</span></div></div>
+          <div class="skill"><small>02</small><div>Game UI<span class="skill__tools">Menus · HUD · loading screens · mobile games</span></div></div>
+          <div class="skill"><small>03</small><div>Branding &amp; Logos<span class="skill__tools">Logo systems · mockups · brand guidelines</span></div></div>
+          <div class="skill"><small>04</small><div>Poster Design<span class="skill__tools">Sports · perfume · food · campaigns</span></div></div>
+          <div class="skill"><small>05</small><div>Packaging<span class="skill__tools">Labels · boxes · bags · print-ready files</span></div></div>
+          <div class="skill"><small>06</small><div>3D Modeling<span class="skill__tools">Blender · PBR texturing · game-ready assets</span></div></div>
+          <div class="skill"><small>07</small><div>PBR Decals<span class="skill__tools">Substance Designer · cracks · burns · stains</span></div></div>
         </div>
       </div>
     </section>
 
-    <!-- ============ 01 ABOUT ============ -->
-    <section class="section about" id="about">
-      <div class="glow glow--about"></div>
-      <div class="container about__grid">
-        <div class="about__left reveal">
-          <p class="eyebrow"><span class="ln"></span> <span class="num">01</span> About</p>
-          <h2 class="section-title">Crafting <span class="ser">visuals</span><br> with design &amp; detail.</h2>
-        </div>
-        <div class="about__right">
-          <p class="about__bio reveal">I'm a Google-certified UI/UX designer and graphic designer specializing in product design, posters, branding and digital experiences.</p>
-          <p class="about__bio about__bio--muted reveal">As a freelance 3D artist I build game-ready models and realistic PBR decals in Substance Designer. As a data annotator I help AI systems learn, bringing the same attention to detail to every design.</p>
-          <div class="about__values reveal">
-            <span class="chip">User-first</span><span class="chip">Brand strategy</span><span class="chip">Attention to detail</span><span class="chip">Game-ready 3D</span>
-          </div>
-          <div class="about__stats reveal" id="stats">
-            <div class="stat"><span class="stat__n"><span class="count" data-target="3">0</span>+</span><span class="stat__l">Years at Synapsify</span></div>
-            <div class="stat"><span class="stat__n"><span class="count" data-target="30">0</span>+</span><span class="stat__l">Projects delivered</span></div>
-            <div class="stat"><span class="stat__n"><span class="count" data-target="9">0</span></span><span class="stat__l">Certificates</span></div>          </div>
-          <div class="about__cta reveal">
-            <a href="https://www.linkedin.com/in/muhammadmobeen250" target="_blank" rel="noopener" class="btn btn--solid">View my LinkedIn ↗</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ 02 SKILLS (pills fall and can be dragged) ============ -->
-    <section class="section services" id="services">
-      <div class="container svc-top">
-        <div class="svc-head reveal">
-          <p class="eyebrow"><span class="ln"></span> <span class="num">02</span> Skills</p>
-          <h2 class="section-title">All your <span class="ser">design</span> needs</h2>
-        </div>
-        <div class="svc-aside reveal">
-          <p>Interfaces, brands, posters, packaging, 3D models and decals, all in one place and delivered with real attention to detail.</p>
-          <a href="#contact" class="btn btn--solid">Let's talk</a>
-        </div>
-      </div>
-      <div class="svc-phys" id="svcPhys">
-        <span class="svc-pill svc-pill--solid">UI/UX Design</span>
-        <span class="svc-pill">Figma</span>
-        <span class="svc-pill">Branding</span>
-        <span class="svc-pill svc-pill--solid">Game UI</span>
-        <span class="svc-pill">Logo Design</span>
-        <span class="svc-pill">Poster Design</span>
-        <span class="svc-pill svc-pill--solid">3D Modeling</span>
-        <span class="svc-pill">Packaging</span>
-        <span class="svc-pill">Substance Designer</span>
-        <span class="svc-pill svc-pill--solid">PBR Decals</span>
-        <span class="svc-pill">Photoshop</span>
-        <span class="svc-pill">Data Annotation</span>
-      </div>
-    </section>
-
-    <!-- ============ 03 WORK: one slider per skill ============ -->
-    <section class="section work" id="work">
-      <div class="container">
+    <!-- ============ 04 3D MODELS ============ -->
+    <section class="sec" id="models">
+      <div class="wrap">
         <div class="sec-head reveal">
-          <p class="eyebrow"><span class="ln"></span> <span class="num">03</span> Selected work</p>
-          <h2 class="section-title">My <span class="ser">Work</span></h2>
-          <p class="sec-sub">Pick a skill, then use the arrows (or swipe) to see every design one by one. Click an image to view it full size.</p>
-        </div>
-        <!-- Skill tabs: data-panel matches the id of a slider below -->
-        <div class="skill-tabs reveal" role="tablist">
-          <button class="active" data-panel="uiux">UI/UX Design</button>
-          <button data-panel="game">Game UI</button>
-          <button data-panel="logos">Logo Design</button>
-          <button data-panel="posters">Poster Design</button>
-          <button data-panel="packaging">Packaging</button>
-        </div>
-
-        <!-- Every .slider works the same way. To add a design, copy a <figure>. -->
-
-        <!-- UI/UX -->
-        <div class="slider active reveal" id="uiux">
-          <div class="slider-stage">
-            <figure><img src="images/work/Travel%20App%20.jpeg" alt="Wanderlust Pakistan travel app home screen on a phone mockup" loading="lazy"><figcaption><b>Wanderlust Pakistan</b> · Mobile app overview</figcaption></figure>
-            <figure><img src="images/work/Login.jpeg" alt="Travel app login screen mockup" loading="lazy"><figcaption><b>Wanderlust Pakistan</b> · Screen 1: Login</figcaption></figure>
-            <figure><img src="images/work/Signup.jpeg" alt="Travel app sign up screen mockup" loading="lazy"><figcaption><b>Wanderlust Pakistan</b> · Screen 2: Sign up</figcaption></figure>
-            <figure><img src="images/work/Home.jpeg" alt="Travel app home and explore screen mockup" loading="lazy"><figcaption><b>Wanderlust Pakistan</b> · Screen 3: Home &amp; explore</figcaption></figure>
-            <figure><img src="images/work/Booking.jpeg" alt="Travel app details and booking screen mockup" loading="lazy"><figcaption><b>Wanderlust Pakistan</b> · Screen 4: Details &amp; booking</figcaption></figure>
-            <figure><img src="images/work/Travel%20Website%20Screen%20.jpeg" alt="Wanderlust Pakistan responsive website on a laptop mockup" loading="lazy"><figcaption><b>Wanderlust Pakistan</b> · Desktop website</figcaption></figure>
-            <figure><img src="images/work/ui-mobile-login.png" alt="Mobile login page design" loading="lazy"><figcaption><b>Mobile Login Page</b> · Figma design</figcaption></figure>
-            <figure><img src="images/work/Mobile%20Screen%20Login%20.jpeg" alt="Mobile login page on a phone mockup" loading="lazy"><figcaption><b>Mobile Login Page</b> · Phone mockup</figcaption></figure>
+          <div>
+            <span class="label sec__label">(04) 3D Models</span>
+            <h2 class="disp big-title">3D Models</h2>
           </div>
+          <p>Game-ready, fully textured 3D models built in Blender. Pick a model, drag to rotate, scroll or pinch to zoom.</p>
         </div>
-
-        <!-- Game UI -->
-        <div class="slider reveal" id="game">
-          <div class="slider-stage">
-            <figure><img src="images/work/game-blank-button.png" alt="Junkyard Master loading screen" loading="lazy"><figcaption><b>Junkyard Master</b> · Loading</figcaption></figure>
-            <figure><img src="images/work/Loading_1.jpeg" alt="Junkyard Master loading screen on a phone mockup" loading="lazy"><figcaption><b>Junkyard Master</b> · Loading mockup</figcaption></figure>
-            <figure><img src="images/work/game-sign-in.png" alt="Junkyard Master sign in / connecting screen" loading="lazy"><figcaption><b>Junkyard Master</b> · Sign in / connecting</figcaption></figure>
-            <figure><img src="images/work/login_game_2.jpeg" alt="Junkyard Master sign in / connecting screen on a phone mockup" loading="lazy"><figcaption><b>Junkyard Master</b> · Sign in / connecting mockup</figcaption></figure>
-            <figure><img src="images/work/game-group-71.png" alt="Junkyard Master entering the junkyard screen" loading="lazy"><figcaption><b>Junkyard Master</b> · Entering the junkyard</figcaption></figure>
-            <figure><img src="images/work/junkyardGAME_3.jpeg" alt="Junkyard Master entering the junkyard screen on a phone mockup" loading="lazy"><figcaption><b>Junkyard Master</b> · Entering the junkyard mockup</figcaption></figure>
-            <figure><img src="images/work/game-group-74.png" alt="Junkyard Master spin machine screen" loading="lazy"><figcaption><b>Junkyard Master</b> · Spin machine</figcaption></figure>
-            <figure><img src="images/work/machine_4.jpeg" alt="Junkyard Master spin machine screen on a phone mockup" loading="lazy"><figcaption><b>Junkyard Master</b> · Spin machine mockup</figcaption></figure>
-            <figure><img src="images/work/game-group-73.png" alt="Junkyard Master upgrades screen" loading="lazy"><figcaption><b>Junkyard Master</b> · Upgrades</figcaption></figure>
-            <figure><img src="images/work/upgrades_5.jpeg" alt="Junkyard Master upgrades screen on a phone mockup" loading="lazy"><figcaption><b>Junkyard Master</b> · Upgrades mockup</figcaption></figure>
-            <figure><img src="images/work/game-group-75.png" alt="Junkyard Master choice dialog screen" loading="lazy"><figcaption><b>Junkyard Master</b> · Choice dialog</figcaption></figure>
-            <figure><img src="images/work/Dialog_6.jpeg" alt="Junkyard Master choice dialog screen on a phone mockup" loading="lazy"><figcaption><b>Junkyard Master</b> · Choice dialog mockup</figcaption></figure>
-            <figure><img src="images/work/game-group-76.png" alt="Junkyard Master attacking screen" loading="lazy"><figcaption><b>Junkyard Master</b> · Attacking</figcaption></figure>
-            <figure><img src="images/work/attacking_7.jpeg" alt="Junkyard Master attacking screen on a phone mockup" loading="lazy"><figcaption><b>Junkyard Master</b> · Attacking mockup</figcaption></figure>
-            <figure><img src="images/work/game-group-77.png" alt="Junkyard Master raiding screen" loading="lazy"><figcaption><b>Junkyard Master</b> · Raiding</figcaption></figure>
-            <figure><img src="images/work/raiding_8.jpeg" alt="Junkyard Master raiding screen on a phone mockup" loading="lazy"><figcaption><b>Junkyard Master</b> · Raiding mockup</figcaption></figure>
-            <figure><img src="images/work/game-group-78.png" alt="Junkyard Master big win screen" loading="lazy"><figcaption><b>Junkyard Master</b> · Big win</figcaption></figure>
-            <figure><img src="images/work/win_9.jpeg" alt="Junkyard Master big win screen on a phone mockup" loading="lazy"><figcaption><b>Junkyard Master</b> · Big win mockup</figcaption></figure>
-          </div>
-        </div>
-
-        <!-- Logos -->
-        <div class="slider reveal" id="logos">
-          <div class="slider-stage">
-            <figure><img src="images/work/logo-leopard.jpg" alt="Leopard Courier logo" loading="lazy"><figcaption><b>Leopard Courier</b> · Logo design</figcaption></figure>
-            <figure><img src="images/work/Leopard_1.jpeg" alt="Leopard Courier logo on a shop front" loading="lazy"><figcaption><b>Leopard Courier</b> · Storefront mockup</figcaption></figure>
-            <figure><img src="images/work/Leopard_2.jpeg" alt="Leopard Courier uniform and delivery van" loading="lazy"><figcaption><b>Leopard Courier</b> · Uniform &amp; van mockup</figcaption></figure>
-            <figure><img src="images/work/Leopard_3.jpeg" alt="Leopard Courier delivery bag" loading="lazy"><figcaption><b>Leopard Courier</b> · Delivery bag mockup</figcaption></figure>
-            <figure><img src="images/work/Leopard_4.jpeg" alt="Leopard Courier cap" loading="lazy"><figcaption><b>Leopard Courier</b> · Cap mockup</figcaption></figure>
-            <figure><img src="images/work/logo-wine.jpg" alt="Wine logo" loading="lazy"><figcaption><b>Wine</b> · Wordmark logo</figcaption></figure>
-            <figure><img src="images/work/Wine_1.jpeg" alt="Wine logo on a shop front" loading="lazy"><figcaption><b>Wine</b> · Storefront mockup</figcaption></figure>
-            <figure><img src="images/work/Wine_2.jpeg" alt="Wine bottle and box with the logo" loading="lazy"><figcaption><b>Wine</b> · Bottle &amp; box mockup</figcaption></figure>
-            <figure><img src="images/work/logo-herbal.jpg" alt="Herbal Organic logo" loading="lazy"><figcaption><b>Herbal Organic</b> · Logo design</figcaption></figure>
-            <figure><img src="images/work/Herbal%20organic_1.jpeg" alt="Herbal Organic shop front" loading="lazy"><figcaption><b>Herbal Organic</b> · Storefront mockup</figcaption></figure>
-            <figure><img src="images/work/Herbal%20organic_2.jpeg" alt="Herbal Organic cap and apron" loading="lazy"><figcaption><b>Herbal Organic</b> · Cap &amp; apron mockup</figcaption></figure>
-            <figure><img src="images/work/Herbal%20organic_3.jpeg" alt="Herbal Organic box and jar" loading="lazy"><figcaption><b>Herbal Organic</b> · Packaging mockup</figcaption></figure>
-            <figure><img src="images/work/Herbal%20organic_4.jpeg" alt="Herbal Organic paper bag and bottle" loading="lazy"><figcaption><b>Herbal Organic</b> · Bag &amp; bottle mockup</figcaption></figure>
-            <figure><img src="images/work/logo-toilet.jpg" alt="Toilet logo" loading="lazy"><figcaption><b>Toilet</b> · Typographic logo</figcaption></figure>
-          </div>
-        </div>
-
-        <!-- Posters -->
-        <div class="slider reveal" id="posters">
-          <div class="slider-stage">
-            <figure><img src="images/work/Gemini_Generated_Image_8vx3f38vx3f38vx3.jfif" alt="Joe Root number one test batsman poster" loading="lazy"><figcaption><b>Cricket</b> · Joe Root poster</figcaption></figure>
-            <figure><img src="images/work/cricket.jpeg" alt="Joe Root poster on a billboard" loading="lazy"><figcaption><b>Cricket</b> · Billboard mockup</figcaption></figure>
-            <figure><img src="images/work/Gemini_Generated_Image_ol9dmlol9dmlol9d.jfif" alt="Tottenham vs Liverpool match poster" loading="lazy"><figcaption><b>Football</b> · Match poster</figcaption></figure>
-            <figure><img src="images/work/football.jpeg" alt="Football match poster on a billboard" loading="lazy"><figcaption><b>Football</b> · Billboard mockup</figcaption></figure>
-            <figure><img src="images/work/Gemini_Generated_Image_9aycks9aycks9ayc.jfif" alt="Formula 1 finish line poster" loading="lazy"><figcaption><b>Formula 1</b> · Race poster</figcaption></figure>
-            <figure><img src="images/work/formula1.jpeg" alt="Formula 1 poster on a billboard" loading="lazy"><figcaption><b>Formula 1</b> · Billboard mockup</figcaption></figure>
-            <figure><img src="images/work/adorance-adore.jpg" alt="Adorance Adore perfume poster" loading="lazy"><figcaption><b>Adorance</b> · Adore perfume</figcaption></figure>
-            <figure><img src="images/work/adorance-aura.jpg" alt="Adorance Aura perfume poster" loading="lazy"><figcaption><b>Adorance</b> · Aura perfume</figcaption></figure>
-            <figure><img src="images/work/adorance-fateh.jpg" alt="Adorance Fateh perfume poster" loading="lazy"><figcaption><b>Adorance</b> · Fateh perfume</figcaption></figure>
-            <figure><img src="images/work/adorance-king.jpg" alt="Adorance King perfume poster" loading="lazy"><figcaption><b>Adorance</b> · King perfume</figcaption></figure>
-            <figure><img src="images/work/Burger%20House%20Special%20Menu.png" alt="Burger House special menu poster" loading="lazy"><figcaption><b>Burger House</b> · Special menu poster</figcaption></figure>
-            <figure><img src="images/work/Dolce%20Crave%20Parfait%20Delight.png" alt="Dolce Crave parfait poster" loading="lazy"><figcaption><b>Dolce Crave</b> · Parfait poster</figcaption></figure>
-            <figure><img src="images/work/poster-quaid-day.jpg" alt="Quaid-e-Azam Day poster" loading="lazy"><figcaption><b>Quaid-e-Azam Day</b> · 25 December poster</figcaption></figure>
-            <figure><img src="images/work/poster-chocolate.jpg" alt="Chocolate advertising poster" loading="lazy"><figcaption><b>Delicious Chocolate</b> · Ad poster</figcaption></figure>
-          </div>
-        </div>
-
-        <!-- Packaging (images load from the Framer site) -->
-        <div class="slider reveal" id="packaging">
-          <div class="slider-stage">
-            <figure><img src="images/work/pack-coffee-bag.webp" alt="Sunrise Roasters coffee bag packaging"><figcaption><b>Sunrise Roasters</b> · Coffee bag packaging</figcaption></figure>
-            <figure><img src="https://framerusercontent.com/images/wiKJEMnfMgzGTYr37sicxtkByl8.jpg" alt="Surgical blade product label"><figcaption><b>Dermaplaning Blades</b> · Print-ready label</figcaption></figure>
-            <figure><img src="https://framerusercontent.com/images/GkhJfmw17Q5eehve51WR25Ijjnk.png" alt="Product design concept"><figcaption><b>Product Design</b> · Concept visual</figcaption></figure>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ 04 3D MODELING ============ -->
-    <section class="section three-d" id="three-d">
-      <div class="glow glow--3d"></div>
-      <div class="container">
-        <div class="sec-head reveal">
-          <p class="eyebrow"><span class="ln"></span> <span class="num">04</span> Freelance · 3D Artist</p>
-          <h2 class="section-title">3D <span class="ser">modeling</span></h2>
-          <p class="sec-sub">Real-time 3D models built for games and product visuals. Drag to rotate, scroll or pinch to zoom.</p>
-        </div>
-
-        <div class="three-d-card reveal">
-          <!-- Each button loads a different .glb file into the viewer -->
-          <div class="model-list">
-            <button class="active" data-model="models/lab_test_tube_with_rack_2.glb">Lab Test Tube Rack</button>
-            <button data-model="models/Office%20table.glb">Office Table</button>
-            <button data-model="models/lighting_light_bulb_with_bulb_holder_3.glb">Light Bulb &amp; Holder</button>
-            <button data-model="models/hospital_scrub_sink_1.glb">Hospital Scrub Sink</button>
-            <button data-model="models/Office-Wall-29.glb">Office Wall</button>
-            <button data-model="models/electronics_tablet_stand_6.glb">Tablet Stand</button>
-            <button data-model="models/electronics_tablet_stand_3.glb">Tablet Stand (Folding)</button>
-            <button data-model="models/electronics_tablet_case_6.glb">Tablet Case</button>
-            <button data-model="models/electronics_network_switch_3.glb">Network Switch</button>
-            <button data-model="models/retail_stock_cart_1.glb">Stock Cart</button>
-            <button data-model="models/lighting_clip_on_lamp_1.glb">Clip-on Lamp</button>
-            <button data-model="models/bathroom_water_heater_%204.glb">Water Heater</button>
-            <button data-model="models/bathroom_water_heater_%205.glb">Water Heater (Tank)</button>
-            <button data-model="models/arch_air_vent_5.glb">Air Vent</button>
+        <div class="models reveal">
+          <!-- each button loads its .glb into the viewer; data-cat is the small label -->
+          <div class="models__list" id="modelList">
+            <button class="active" data-model="models/lab_test_tube_with_rack_2.glb" data-cat="Laboratory"><span class="n">01</span>Lab Test Tube Rack</button>
+            <button data-model="models/Office%20table.glb" data-cat="Furniture"><span class="n">02</span>Office Table</button>
+            <button data-model="models/lighting_light_bulb_with_bulb_holder_3.glb" data-cat="Lighting"><span class="n">03</span>Light Bulb &amp; Holder</button>
+            <button data-model="models/hospital_scrub_sink_1.glb" data-cat="Medical"><span class="n">04</span>Hospital Scrub Sink</button>
+            <button data-model="models/Office-Wall-29.glb" data-cat="Architecture"><span class="n">05</span>Office Wall</button>
+            <button data-model="models/electronics_tablet_stand_6.glb" data-cat="Electronics"><span class="n">06</span>Tablet Stand</button>
+            <button data-model="models/electronics_tablet_stand_3.glb" data-cat="Electronics"><span class="n">07</span>Tablet Stand (Folding)</button>
+            <button data-model="models/electronics_tablet_case_6.glb" data-cat="Electronics"><span class="n">08</span>Tablet Case</button>
+            <button data-model="models/electronics_network_switch_3.glb" data-cat="Electronics"><span class="n">09</span>Network Switch</button>
+            <button data-model="models/retail_stock_cart_1.glb" data-cat="Retail"><span class="n">10</span>Stock Cart</button>
+            <button data-model="models/lighting_clip_on_lamp_1.glb" data-cat="Lighting"><span class="n">11</span>Clip-on Lamp</button>
+            <button data-model="models/bathroom_water_heater_%204.glb" data-cat="Appliance"><span class="n">12</span>Water Heater</button>
+            <button data-model="models/bathroom_water_heater_%205.glb" data-cat="Appliance"><span class="n">13</span>Water Heater (Tank)</button>
+            <button data-model="models/arch_air_vent_5.glb" data-cat="Architecture"><span class="n">14</span>Air Vent</button>
+            <button data-model="models/information-desk.glb" data-cat="Furniture"><span class="n">15</span>Information Desk</button>
+            <button data-model="models/infant-incubator.glb" data-cat="Medical"><span class="n">16</span>Infant Incubator</button>
+            <button data-model="models/pediatric-bed.glb" data-cat="Medical"><span class="n">17</span>Pediatric Bed</button>
+            <button data-model="models/teapot.glb" data-cat="Kitchenware"><span class="n">18</span>Teapot</button>
+            <button data-model="models/desk-fan.glb" data-cat="Appliance"><span class="n">19</span>Desk Fan</button>
+            <button data-model="models/water-heater.glb" data-cat="Appliance"><span class="n">20</span>Water Heater (Wall)</button>
+            <button data-model="models/ring-light.glb" data-cat="Lighting"><span class="n">21</span>Ring Light</button>
+            <button data-model="models/ring-webcam.glb" data-cat="Electronics"><span class="n">22</span>Ring Light Webcam</button>
+            <button data-model="models/webcam-4k.glb" data-cat="Electronics"><span class="n">23</span>4K Webcam</button>
+            <button data-model="models/smartwatch.glb" data-cat="Electronics"><span class="n">24</span>Smartwatch</button>
+            <button data-model="models/usb-cable.glb" data-cat="Electronics"><span class="n">25</span>USB Cable</button>
+            <button data-model="models/tablet-stand.glb" data-cat="Electronics"><span class="n">26</span>Tablet Stand (Adjustable)</button>
+            <button data-model="models/brochure-holder.glb" data-cat="Retail"><span class="n">27</span>Brochure Holder</button>
+            <button data-model="models/sale-banner.glb" data-cat="Retail"><span class="n">28</span>Sale Banner Stand</button>
+            <button data-model="models/stock-cart.glb" data-cat="Retail"><span class="n">29</span>Stock Cart (Mesh)</button>
           </div>
 
-          <model-viewer
-            id="modelViewer"
-            src="models/lab_test_tube_with_rack_2.glb"
-            alt="3D model by Muhammad Mobeen"
-            loading="eager"
-            reveal="auto"
-            camera-controls
-            auto-rotate
-            shadow-intensity="1"
-            exposure="1.1"
-            environment-image="neutral"
-            touch-action="pan-y"
-            ar>
-            <div class="model-loading" slot="poster">Loading 3D model…</div>
-            <!-- Progress bar: script.js updates its width while the model downloads -->
-            <div class="model-progress" slot="progress-bar"><span id="modelProgress"></span></div>
-          </model-viewer>
+          <!-- modern viewer window: top bar, 3D stage, bottom toolbar -->
+          <div class="viewer" id="viewerWin">
+            <div class="viewer__bar">
+              <span class="viewer__dots"><i></i><i></i><i></i></span>
+              <span class="viewer__title"><span id="modelCat">Laboratory</span> / <b id="modelName">Lab Test Tube Rack</b></span>
+              <span class="viewer__count"><b id="modelNum">01</b> / 29</span>
+            </div>
+            <div class="viewer__stage">
+              <model-viewer id="modelViewer" src="models/lab_test_tube_with_rack_2.glb" alt="3D model by Muhammad Mobeen"
+                camera-controls auto-rotate auto-rotate-delay="0" rotation-per-second="18deg" interaction-prompt="none"
+                shadow-intensity="1" shadow-softness="0.8" exposure="1.05" environment-image="neutral" touch-action="pan-y">
+                <div class="model-progress" slot="progress-bar"><span id="modelProgress"></span></div>
+              </model-viewer>
+              <span class="viewer__corner tl"></span><span class="viewer__corner tr"></span><span class="viewer__corner bl"></span><span class="viewer__corner br"></span>
+            </div>
+            <div class="viewer__tools">
+              <button class="viewer__nav" id="modelPrev" aria-label="Previous model">‹</button>
+              <div class="viewer__btns">
+                <button class="viewer__btn on" id="btnRotate" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg>Auto-rotate</button>
+                <button class="viewer__btn" id="btnReset"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4"/></svg>Reset view</button>
+                <button class="viewer__btn" id="btnFull"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Fullscreen</button>
+              </div>
+              <button class="viewer__nav" id="modelNext" aria-label="Next model">›</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ============ 05 DECALS ============ -->
-    <section class="section decals" id="decals">
-      <div class="container">
+    <section class="sec" id="decals">
+      <div class="wrap">
         <div class="sec-head reveal">
-          <p class="eyebrow"><span class="ln"></span> <span class="num">05</span> Freelance · Substance Designer</p>
-          <h2 class="section-title">Decal <span class="ser">creation</span></h2>
-          <p class="sec-sub">Realistic PBR decals for games and 3D scenes. Each decal is a full texture set. Tap the buttons to switch between its maps.</p>
+          <div>
+            <span class="label sec__label">(05) PBR Decals</span>
+            <h2 class="disp big-title">Decals</h2>
+          </div>
+          <p>Realistic damage and wear decals made in Substance Designer, each a full 4K texture set at real-world scale. Switch between the maps on every card.</p>
         </div>
-
-        <h3 class="decal-group reveal">Fingerprint decals</h3>
-        <div class="decal-grid">
-          <article class="decal reveal" data-decal="fp-single">
-            <img src="images/decals/fp-single-basecolor.jpg" alt="Single clean fingerprint decal" loading="lazy">
-            <div class="decal-info">
-              <h4>Single Clean Fingerprint</h4>
-              <div class="map-btns"><button class="active" data-map="basecolor">Color</button><button data-map="normal">Normal</button><button data-map="opacity">Opacity</button></div>
-            </div>
+        <div class="decals">
+          <article class="decal reveal" data-decal="crack-grimy-web">
+            <div class="decal__img"><img src="images/decals/crack-grimy-web-basecolor.jpg" alt="Grimy impact web glass crack decal" loading="lazy"><span class="decal__tag">Glass cracks</span></div>
+            <div class="decal__info"><h4>Grimy Impact Web</h4><p>An old impact crack packed with dark dirt, with grimy halos creeping out beside every line.</p><span class="decal__meta">410 × 410 mm · 4K</span>
+              <div class="maps"><button class="active" data-map="basecolor">Color</button><button data-map="normal">Normal</button><button data-map="roughness">Rough</button><button data-map="opacity">Opacity</button></div></div>
           </article>
-          <article class="decal reveal" data-decal="fp-layered">
-            <img src="images/decals/fp-layered-basecolor.jpg" alt="Overlapping layered fingerprints decal" loading="lazy">
-            <div class="decal-info">
-              <h4>Overlapping Fingerprints</h4>
-              <div class="map-btns"><button class="active" data-map="basecolor">Color</button><button data-map="normal">Normal</button><button data-map="opacity">Opacity</button></div>
-            </div>
+          <article class="decal reveal" data-decal="crack-phone">
+            <div class="decal__img"><img src="images/decals/crack-phone-basecolor.jpg" alt="Shattered phone screen decal" loading="lazy"><span class="decal__tag">Glass cracks</span></div>
+            <div class="decal__info"><h4>Shattered Phone Screen</h4><p>A corner drop that spider-webs across the cover glass, sized exactly to a phone screen.</p><span class="decal__meta">72 × 144 mm · 4K</span>
+              <div class="maps"><button class="active" data-map="basecolor">Color</button><button data-map="normal">Normal</button><button data-map="roughness">Rough</button><button data-map="opacity">Opacity</button></div></div>
           </article>
-          <article class="decal reveal" data-decal="fp-ink">
-            <img src="images/decals/fp-ink-basecolor.jpg" alt="Ink and paint fingerprints decal" loading="lazy">
-            <div class="decal-info">
-              <h4>Ink &amp; Paint Fingerprints</h4>
-              <div class="map-btns"><button class="active" data-map="basecolor">Color</button><button data-map="normal">Normal</button><button data-map="opacity">Opacity</button></div>
-            </div>
+          <article class="decal reveal" data-decal="crack-mirror-silver">
+            <div class="decal__img"><img src="images/decals/crack-mirror-silver-basecolor.jpg" alt="Mirror cracks with silvering damage decal" loading="lazy"><span class="decal__tag">Glass cracks</span></div>
+            <div class="decal__info"><h4>Mirror Cracks &amp; Silvering</h4><p>Cracks across a mirror with black, desilvered fringes and corrosion spreading from each line.</p><span class="decal__meta">Mirror · 2K</span>
+              <div class="maps"><button class="active" data-map="basecolor">Color</button><button data-map="normal">Normal</button><button data-map="roughness">Rough</button><button data-map="opacity">Opacity</button></div></div>
           </article>
-        </div>
-
-        <h3 class="decal-group reveal">Glass crack decals</h3>
-        <div class="decal-grid">
-          <article class="decal reveal" data-decal="crack-window">
-            <img src="images/decals/crack-window-basecolor.jpg" alt="Window pane crack decal" loading="lazy">
-            <div class="decal-info">
-              <h4>Window Pane Cracks</h4>
-              <div class="map-btns"><button class="active" data-map="basecolor">Color</button><button data-map="normal">Normal</button><button data-map="opacity">Opacity</button></div>
-            </div>
+          <article class="decal reveal" data-decal="crack-tape-x">
+            <div class="decal__img"><img src="images/decals/crack-tape-x-basecolor.jpg" alt="Masking tape X over a glass crack decal" loading="lazy"><span class="decal__tag">Crack repairs</span></div>
+            <div class="decal__info"><h4>Masking Tape Over Crack</h4><p>A quick fix: a masking-tape X pressed over cracked glass, with fibrous tape texture and lifted edges.</p><span class="decal__meta">410 × 410 mm · 4K</span>
+              <div class="maps"><button class="active" data-map="basecolor">Color</button><button data-map="normal">Normal</button><button data-map="roughness">Rough</button><button data-map="opacity">Opacity</button></div></div>
           </article>
-          <article class="decal reveal" data-decal="crack-mirror">
-            <img src="images/decals/crack-mirror-basecolor.jpg" alt="Mirror crack and silvering damage decal" loading="lazy">
-            <div class="decal-info">
-              <h4>Mirror Cracks &amp; Silvering</h4>
-              <div class="map-btns"><button class="active" data-map="basecolor">Color</button><button data-map="normal">Normal</button><button data-map="opacity">Opacity</button></div>
-            </div>
+          <article class="decal reveal" data-decal="crack-alligator">
+            <div class="decal__img"><img src="images/decals/crack-alligator-basecolor.jpg" alt="Alligatoring varnish finish cracks decal" loading="lazy"><span class="decal__tag">Finish cracks</span></div>
+            <div class="decal__info"><h4>Alligatoring Varnish</h4><p>An aged varnish finish breaking into a scaly net of cracks, with dirt settled into every line.</p><span class="decal__meta">256 × 256 mm · 4K</span>
+              <div class="maps"><button class="active" data-map="basecolor">Color</button><button data-map="normal">Normal</button><button data-map="roughness">Rough</button><button data-map="opacity">Opacity</button></div></div>
           </article>
-          <article class="decal reveal" data-decal="crack-car">
-            <img src="images/decals/crack-car-basecolor.jpg" alt="Car windshield crack decal" loading="lazy">
-            <div class="decal-info">
-              <h4>Car Windshield Cracks</h4>
-              <div class="map-btns"><button class="active" data-map="basecolor">Color</button><button data-map="normal">Normal</button><button data-map="opacity">Opacity</button></div>
-            </div>
+          <article class="decal reveal" data-decal="burn-cracked">
+            <div class="decal__img"><img src="images/decals/burn-cracked-basecolor.jpg" alt="Burn cracked through to the substrate decal" loading="lazy"><span class="decal__tag">Burn stages</span></div>
+            <div class="decal__info"><h4>Burn Cracked to the Core</h4><p>A severe laminate burn broken into curled plates, exposing scorched particle board underneath.</p><span class="decal__meta">340 × 340 mm · 4K</span>
+              <div class="maps"><button class="active" data-map="basecolor">Color</button><button data-map="normal">Normal</button><button data-map="roughness">Rough</button><button data-map="opacity">Opacity</button></div></div>
           </article>
-        </div>
-
-        <div class="about__values decal-more reveal">
-          <span class="chip">Dusty Fingerprints</span><span class="chip">Greasy Kitchen Prints</span><span class="chip">Wet &amp; Damp Prints</span>
-          <span class="chip">Phone &amp; Tablet Screen Cracks</span><span class="chip">Shower Glass Cracks</span><span class="chip">Stovetop Cracks</span>
-          <span class="chip">Porcelain Cracks</span><span class="chip">Lens Smudges</span><span class="chip">+ 20 more</span>
+          <article class="decal reveal" data-decal="burn-campstove">
+            <div class="decal__img"><img src="images/decals/burn-campstove-basecolor.jpg" alt="Camp-stove burn on a picnic table decal" loading="lazy"><span class="decal__tag">Hot pan burns</span></div>
+            <div class="decal__info"><h4>Camp-Stove Burn</h4><p>Charred, alligator-cracked wood under a camp stove, with scorch that spreads board by board.</p><span class="decal__meta">420 × 420 mm · 4K</span>
+              <div class="maps"><button class="active" data-map="basecolor">Color</button><button data-map="normal">Normal</button><button data-map="roughness">Rough</button><button data-map="opacity">Opacity</button></div></div>
+          </article>
+          <article class="decal reveal" data-decal="burn-foil">
+            <div class="decal__img"><img src="images/decals/burn-foil-basecolor.jpg" alt="Foil stuck to a burn mark decal" loading="lazy"><span class="decal__tag">Pan residue</span></div>
+            <div class="decal__info"><h4>Foil Fused to a Burn</h4><p>Crumpled aluminium foil scraps baked into a burn ring, with glossy creases that catch the light.</p><span class="decal__meta">340 × 340 mm · 4K</span>
+              <div class="maps"><button class="active" data-map="basecolor">Color</button><button data-map="normal">Normal</button><button data-map="roughness">Rough</button><button data-map="opacity">Opacity</button></div></div>
+          </article>
+          <article class="decal reveal" data-decal="paint-halloween">
+            <div class="decal__img"><img src="images/decals/paint-halloween-basecolor.jpg" alt="Halloween blood-red window paint decal" loading="lazy"><span class="decal__tag">Window paint</span></div>
+            <div class="decal__info"><h4>Halloween Window Paint</h4><p>"HELP ME" and "GET OUT" in dripping blood-red paint, with handprints, a skull, bats and splatter.</p><span class="decal__meta">800 × 533 mm · 4K</span>
+              <div class="maps"><button class="active" data-map="basecolor">Color</button><button data-map="normal">Normal</button><button data-map="roughness">Rough</button><button data-map="opacity">Opacity</button></div></div>
+          </article>
+          <article class="decal reveal" data-decal="marker-uv">
+            <div class="decal__img"><img src="images/decals/marker-uv-basecolor.jpg" alt="UV fluorescent marker residue decal" loading="lazy"><span class="decal__tag">Marker residue</span></div>
+            <div class="decal__info"><h4>UV Glow-Party Board</h4><p>Fluorescent marker on black glass, each line in its own neon colour, with wet-cloth ghosting.</p><span class="decal__meta">1200 × 800 mm · 4K</span>
+              <div class="maps"><button class="active" data-map="basecolor">Color</button><button data-map="normal">Normal</button><button data-map="roughness">Rough</button><button data-map="opacity">Opacity</button></div></div>
+          </article>
+          <article class="decal reveal" data-decal="film-soap">
+            <div class="decal__img"><img src="images/decals/film-soap-basecolor.jpg" alt="Rainbow soap-film sheen decal" loading="lazy"><span class="decal__tag">Soap film</span></div>
+            <div class="decal__info"><h4>Rainbow Soap-Film Sheen</h4><p>Thin-film interference colours swirling in a basin, computed from real film thicknesses.</p><span class="decal__meta">400 × 400 mm · 4K</span>
+              <div class="maps"><button class="active" data-map="basecolor">Color</button><button data-map="normal">Normal</button><button data-map="roughness">Rough</button><button data-map="opacity">Opacity</button></div></div>
+          </article>
+          <article class="decal reveal" data-decal="stain-iron">
+            <div class="decal__img"><img src="images/decals/stain-iron-basecolor.jpg" alt="Orange iron-bacteria slime decal" loading="lazy"><span class="decal__tag">Biofilm stains</span></div>
+            <div class="decal__info"><h4>Iron-Bacteria Slime</h4><p>Glossy orange biofilm around a sink drain, raised and wet, fading into a dry rust-coloured halo.</p><span class="decal__meta">300 × 300 mm · 4K</span>
+              <div class="maps"><button class="active" data-map="basecolor">Color</button><button data-map="normal">Normal</button><button data-map="roughness">Rough</button><button data-map="opacity">Opacity</button></div></div>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- ============ 06 EXPERIENCE (timeline fills as you scroll) ============ -->
-    <section class="section experience" id="experience">
-      <div class="container">
+    <!-- ============ 06 EXPERIENCE ============ -->
+    <section class="sec" id="experience">
+      <div class="wrap">
         <div class="sec-head reveal">
-          <p class="eyebrow"><span class="ln"></span> <span class="num">06</span> Experience</p>
-          <h2 class="section-title">Where I've <span class="ser">worked</span></h2>
+          <div>
+            <span class="label sec__label">(06) Experience</span>
+            <h2 class="disp big-title">Experience</h2>
+          </div>
+          <p>Where I've worked, studied and grown, from data to design to 3D.</p>
         </div>
-
-        <div class="tl" id="timeline">
-          <span class="tl__track"></span>
-          <span class="tl__fill" id="tlFill"></span>
-          <span class="tl__dot" id="tlDot"></span>
-
-          <div class="tl__row reveal">
-            <div class="tl__left"><h3 class="tl__role">3D Artist &amp; Decal Designer</h3><p class="tl__org">Freelance</p><p class="tl__place">Remote</p></div>
-            <div class="tl__year is-now">NOW</div>
-            <div class="tl__rail"><span class="tl__node"></span></div>
-            <p class="tl__desc">Game-ready 3D models and realistic PBR decals built in Blender and Substance Designer.</p>
+        <div class="bento">
+          <div class="bento__cell big now reveal">
+            <div class="bento__top"><span>Synapsify</span><em>01</em></div>
+            <h3>Associate Graphic Designer</h3>
+            <p>Website banners, social media posts and UI elements that follow the brand guidelines. 2025 – present.</p>
           </div>
-          <div class="tl__row reveal">
-            <div class="tl__left"><h3 class="tl__role">Associate Graphic Designer</h3><p class="tl__org">Synapsify</p><p class="tl__place">2025 – Present</p></div>
-            <div class="tl__year is-now">NOW</div>
-            <div class="tl__rail"><span class="tl__node"></span></div>
-            <p class="tl__desc">Website banners, social media posts and UI elements that follow the brand guidelines.</p>
+          <div class="bento__cell now reveal">
+            <div class="bento__top"><span>Freelance · Remote</span><em>02</em></div>
+            <h3>3D Artist &amp; Decal Designer</h3>
+            <p>Game-ready models in Blender and PBR decals in Substance Designer.</p>
           </div>
-          <div class="tl__row reveal">
-            <div class="tl__left"><h3 class="tl__role">Data Annotator</h3><p class="tl__org">Synapsify</p><p class="tl__place">2023 – Present</p></div>
-            <div class="tl__year">2023</div>
-            <div class="tl__rail"><span class="tl__node"></span></div>
-            <p class="tl__desc">Labeling image, text, audio and video data to help AI models learn accurately.</p>
+          <div class="bento__cell reveal">
+            <div class="bento__top"><span>Synapsify</span><em>03</em></div>
+            <h3>Data Annotator</h3>
+            <p>Labelling image, text, audio and video data for AI. 2023 – present.</p>
           </div>
-          <div class="tl__row reveal">
-            <div class="tl__left"><h3 class="tl__role">Data Entry Specialist</h3><p class="tl__org">Impex</p><p class="tl__place">2022 – 2023</p></div>
-            <div class="tl__year">2022</div>
-            <div class="tl__rail"><span class="tl__node"></span></div>
-            <p class="tl__desc">Accurate, detail-focused data entry and record keeping.</p>
+          <div class="bento__row">
+            <div class="bento__cell reveal">
+              <div class="bento__top"><span>Impex</span><em>04</em></div>
+              <h3>Data Entry Specialist</h3>
+              <p>2022 – 2023</p>
+            </div>
+            <div class="bento__cell reveal">
+              <div class="bento__top"><span>Superior College</span><em>05</em></div>
+              <h3>ICS</h3>
+              <p>Intermediate in Computer Science · 2020 – 2022</p>
+            </div>
+            <div class="bento__cell reveal">
+              <div class="bento__top"><span>Google · CalArts</span><em>06</em></div>
+              <h3>9 Certificates</h3>
+              <p>UX design, graphic design, typography and more.</p>
+            </div>
           </div>
-          <div class="tl__row reveal">
-            <div class="tl__left"><h3 class="tl__role">ICS</h3><p class="tl__org">Superior College</p><p class="tl__place">2020 – 2022</p></div>
-            <div class="tl__year">2020</div>
-            <div class="tl__rail"><span class="tl__node"></span></div>
-            <p class="tl__desc">Intermediate in Computer Science.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ 07 CERTIFICATIONS ============ -->
-    <section class="section certs-sec" id="certifications">
-      <div class="glow glow--test"></div>
-      <div class="container">
-        <div class="sec-head reveal">
-          <p class="eyebrow"><span class="ln"></span> <span class="num">07</span> Learning</p>
-          <h2 class="section-title">Certified <span class="ser">skills</span></h2>
-        </div>
-
-        <div class="cert-featured">
-          <a class="cert-big reveal" href="https://coursera.org/verify/professional-cert/TUAZVW5HY3QH" target="_blank" rel="noopener">
-            <span class="cert-issuer">Google · Professional Certificate · 8 courses</span>
-            <h3>Google <span class="ser">UX Design</span></h3>
-            <p>Nov 2025 · Verify ↗</p>
-          </a>
-          <a class="cert-big reveal" href="https://coursera.org/verify/specialization/LZ84D6CVUKJ6" target="_blank" rel="noopener">
-            <span class="cert-issuer">CalArts · Specialization · 5 courses</span>
-            <h3>Graphic <span class="ser">Design</span></h3>
-            <p>Oct 2025 · Verify ↗</p>
+          <a class="bento__cta reveal" href="#contact">
+            <div><small>+ (Your brand)</small><span class="disp">Let's make yours next</span></div>
+            <span class="round-arrow">↗</span>
           </a>
         </div>
-
-        <div class="cert-grid">
-          <a class="cert-card reveal" href="https://coursera.org/verify/L6FGKFOL995T" target="_blank" rel="noopener"><span class="cert-avatar">C</span><h4>Fundamentals of Graphic Design</h4><p>CalArts · Oct 2025 ↗</p></a>
-          <a class="cert-card reveal" href="https://coursera.org/verify/N0EXYTZ93FR5" target="_blank" rel="noopener"><span class="cert-avatar">C</span><h4>Introduction to Typography</h4><p>CalArts · Oct 2025 ↗</p></a>
-          <a class="cert-card reveal" href="https://coursera.org/verify/0P0UPE58X5TH" target="_blank" rel="noopener"><span class="cert-avatar">C</span><h4>Introduction to Imagemaking</h4><p>CalArts · Oct 2025 ↗</p></a>
-          <a class="cert-card reveal" href="https://coursera.org/verify/FXSMY6HTBVVP" target="_blank" rel="noopener"><span class="cert-avatar">C</span><h4>Ideas from the History of Graphic Design</h4><p>CalArts · Oct 2025 ↗</p></a>
-          <a class="cert-card reveal" href="https://coursera.org/verify/SEY910AGD0CQ" target="_blank" rel="noopener"><span class="cert-avatar">C</span><h4>Brand New Brand</h4><p>CalArts · Oct 2025 ↗</p></a>
-          <a class="cert-card reveal" href="https://coursera.org/verify/RWZXZJQM2R22" target="_blank" rel="noopener"><span class="cert-avatar">F</span><h4>Work with Components in Figma</h4><p>Coursera Project Network · Oct 2025 ↗</p></a>
-          <a class="cert-card reveal" href="https://coursera.org/verify/1H7GJ4V1XFD6" target="_blank" rel="noopener"><span class="cert-avatar">D</span><h4>Generative AI for Everyone</h4><p>DeepLearning.AI · Oct 2025 ↗</p></a>
-        </div>
       </div>
     </section>
 
-    <!-- ============ 08 CONTACT ============ -->
-    <section class="section contact" id="contact">
-      <div class="glow glow--contact"></div>
-      <div class="container contact__inner">
-        <p class="eyebrow reveal"><span class="ln"></span> <span class="num">08</span> Contact</p>
-        <h2 class="contact__big reveal"><span>Let's create something</span><span class="ser">worth remembering.</span></h2>
-        <a class="contact__email reveal" href="mailto:muhammadmobeen251@gmail.com">muhammadmobeen251@gmail.com</a>
-        <p class="contact__note reveal"><span class="dot"></span> Available for freelance &amp; full-time · Islamabad, Pakistan</p>
-        <div class="contact__socials reveal">
-          <a class="contact__social" href="https://www.linkedin.com/in/muhammadmobeen250" target="_blank" rel="noopener">LinkedIn ↗</a>
-          <a class="contact__social" href="mailto:muhammadmobeen251@gmail.com">Email ↗</a>
-          <a class="contact__social" href="#certifications">Certificates ↗</a>
+    <!-- ============ 07 CERTIFICATES ============ -->
+    <section class="sec" id="certificates">
+      <div class="wrap">
+        <span class="label sec__label reveal">(07) Certificates</span>
+        <h2 class="disp big-title reveal">Certified<br>skills</h2>
+        <div class="certs" style="margin-top:50px">
+          <a class="cert reveal" href="https://coursera.org/verify/professional-cert/TUAZVW5HY3QH" target="_blank" rel="noopener"><h3>Google UX Design</h3><p>Google · Professional Certificate · 8 courses · Nov 2025</p><span>Verify ↗</span></a>
+          <a class="cert reveal" href="https://coursera.org/verify/specialization/LZ84D6CVUKJ6" target="_blank" rel="noopener"><h3>Graphic Design</h3><p>CalArts · Specialization · 5 courses · Oct 2025</p><span>Verify ↗</span></a>
+          <a class="cert reveal" href="https://coursera.org/verify/L6FGKFOL995T" target="_blank" rel="noopener"><h3>Fundamentals of Graphic Design</h3><p>CalArts · Oct 2025</p><span>Verify ↗</span></a>
+          <a class="cert reveal" href="https://coursera.org/verify/N0EXYTZ93FR5" target="_blank" rel="noopener"><h3>Introduction to Typography</h3><p>CalArts · Oct 2025</p><span>Verify ↗</span></a>
+          <a class="cert reveal" href="https://coursera.org/verify/0P0UPE58X5TH" target="_blank" rel="noopener"><h3>Introduction to Imagemaking</h3><p>CalArts · Oct 2025</p><span>Verify ↗</span></a>
+          <a class="cert reveal" href="https://coursera.org/verify/FXSMY6HTBVVP" target="_blank" rel="noopener"><h3>Ideas from the History of Graphic Design</h3><p>CalArts · Oct 2025</p><span>Verify ↗</span></a>
+          <a class="cert reveal" href="https://coursera.org/verify/SEY910AGD0CQ" target="_blank" rel="noopener"><h3>Brand New Brand</h3><p>CalArts · Oct 2025</p><span>Verify ↗</span></a>
+          <a class="cert reveal" href="https://coursera.org/verify/RWZXZJQM2R22" target="_blank" rel="noopener"><h3>Work with Components in Figma</h3><p>Coursera Project Network · Oct 2025</p><span>Verify ↗</span></a>
+          <a class="cert reveal" href="https://coursera.org/verify/1H7GJ4V1XFD6" target="_blank" rel="noopener"><h3>Generative AI for Everyone</h3><p>DeepLearning.AI · Oct 2025</p><span>Verify ↗</span></a>
         </div>
+        <p class="certs__note">✦ What I learn shapes better work.</p>
       </div>
     </section>
 
   </main>
 
-  <!-- ============ FOOTER (skills strip + big "Let's talk") ============ -->
-  <footer class="spot" id="footer">
-    <div class="spot__light" id="spotLight" aria-hidden="true"></div>
-    <!-- Moving strip of skills -->
-    <div class="spot__skills" aria-label="Skills">
-      <div class="spot__skills-track">
-        <span>UI/UX Design</span><i>✦</i><span class="ser">Figma</span><i>✦</i><span>Branding</span><i>✦</i><span class="ser">Game UI</span><i>✦</i><span>Logo Design</span><i>✦</i><span class="ser">Poster Design</span><i>✦</i><span>3D Modeling</span><i>✦</i><span class="ser">Blender</span><i>✦</i><span>Substance Designer</span><i>✦</i><span class="ser">PBR Decals</span><i>✦</i><span>Packaging</span><i>✦</i><span class="ser">Photoshop</span><i>✦</i><span>Illustrator</span><i>✦</i><span class="ser">Data Annotation</span><i>✦</i>
-        <span>UI/UX Design</span><i>✦</i><span class="ser">Figma</span><i>✦</i><span>Branding</span><i>✦</i><span class="ser">Game UI</span><i>✦</i><span>Logo Design</span><i>✦</i><span class="ser">Poster Design</span><i>✦</i><span>3D Modeling</span><i>✦</i><span class="ser">Blender</span><i>✦</i><span>Substance Designer</span><i>✦</i><span class="ser">PBR Decals</span><i>✦</i><span>Packaging</span><i>✦</i><span class="ser">Photoshop</span><i>✦</i><span>Illustrator</span><i>✦</i><span class="ser">Data Annotation</span><i>✦</i>
+  <!-- ============ FOOTER ============ -->
+  <footer class="foot" id="contact">
+    <div class="foot__cols">
+      <div class="foot__col">
+        <h5>Sitemap</h5>
+        <div class="foot__links">
+          <a href="#home">Home</a><a href="#skills">Skills</a>
+          <a href="#work">Work</a><a href="#models">3D Models</a>
+          <a href="#about">About</a><a href="#decals">Decals</a>
+        </div>
       </div>
-    </div>
-
-    <div class="spot__content">
-      <h2 class="spot__title"><span>Let's</span><span class="spot__ser">talk</span></h2>
-      <div class="spot__row">
-        <div class="spot__sub"><span class="sig spot__logo">Mobeen</span><span class="spot__role">UI/UX · Graphic · 3D</span></div>
-        <div class="spot__paras">
-          <p>I design interfaces, brands, posters and game-ready 3D, with the same attention to detail in every pixel.</p>
-          <p>Available for freelance and full-time roles. Islamabad, Pakistan, open to working remotely.</p>
+      <div class="foot__col">
+        <h5>Details</h5>
+        <div class="foot__links one">
+          <a href="mailto:muhammadmobeen251@gmail.com">muhammadmobeen251@gmail.com</a>
+          <span>Islamabad, Pakistan · working globally</span>
+          <span>Open for freelance &amp; full-time</span>
+        </div>
+      </div>
+      <div class="foot__col">
+        <h5>Socials</h5>
+        <div class="foot__links one">
+          <a href="https://www.linkedin.com/in/muhammadmobeen250" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="mailto:muhammadmobeen251@gmail.com">Email</a>
+          <a href="#certificates">Certificates</a>
         </div>
       </div>
     </div>
-
-    <div class="spot__bar">
-      <a class="spot__mail" href="mailto:muhammadmobeen251@gmail.com">muhammadmobeen251@gmail.com</a>
-      <nav class="spot__links">
-        <a href="https://www.linkedin.com/in/muhammadmobeen250" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="#work">Work</a>
-        <a href="#certifications">Certificates</a>
-      </nav>
-      <div class="spot__meta"><span>© <span class="year"></span> Muhammad Mobeen</span><a href="#top" class="spot__top">Back to top ↑</a></div>
+    <h2 class="foot__name disp">Muhammad Mobeen</h2>
+    <div class="foot__bar">
+      <span>© <span class="year"></span> Muhammad Mobeen</span>
+      <span>UI/UX · Graphic · 3D</span>
+      <span>Open for projects</span>
+      <a href="#home">Back to top ↑</a>
     </div>
   </footer>
 
-  <!-- ============ LIGHTBOX (full-size gallery viewer) ============ -->
+  <!-- ============ LIGHTBOX ============ -->
   <div class="lightbox" id="lightbox" aria-hidden="true">
-    <button class="lb-close" aria-label="Close">✕</button>
-    <button class="lb-prev" aria-label="Previous image">‹</button>
+    <button class="lb-btn lb-close" aria-label="Close">✕</button>
+    <button class="lb-btn lb-prev" aria-label="Previous image">‹</button>
     <img id="lbImg" alt="">
-    <button class="lb-next" aria-label="Next image">›</button>
+    <button class="lb-btn lb-next" aria-label="Next image">›</button>
     <p class="lb-caption" id="lbCaption"></p>
   </div>
 
-  <!-- Our JavaScript goes at the end so the HTML loads first -->
-  <script src="script.js?v=6"></script>
+  <script src="script.js?v=8"></script>
 </body>
 </html>
+
+

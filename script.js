@@ -1,56 +1,48 @@
+﻿// =========================================================
+// Muhammad Mobeen · Portfolio script (lanyard design)
 // =========================================================
-// Muhammad Mobeen · Portfolio script
-// =========================================================
-const root = document.documentElement;
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 
-// ============ 1. WELCOME SCREEN ============
-// "Welcome" hides the intro and starts the hero animation.
-const introBtn = document.getElementById("introBtn");
-function enterSite() {
-  root.classList.add("entered");
-  window.scrollTo(0, 0);
-}
-introBtn.addEventListener("click", enterSite);
-document.addEventListener("keydown", (e) => {
-  if (!root.classList.contains("entered") && (e.key === "Enter" || e.key === " ")) {
-    e.preventDefault();
-    enterSite();
-  }
-});
-
-// ============ 2. YEAR ============
+// ============ 1. YEAR ============
 document.querySelectorAll(".year").forEach((el) => (el.textContent = new Date().getFullYear()));
 
-// ============ 3. MOBILE MENU ============
+// ============ 1b. BIG NAMES ALWAYS FIT THE SCREEN WIDTH ============
+function fitText(el) {
+  el.style.fontSize = "";
+  const max = parseFloat(getComputedStyle(el).fontSize);
+  const avail = el.clientWidth;
+  // measure the words' natural width at the CSS size, then shrink to fit
+  const words = [...el.children];
+  const ws = words.map((w) => w.getBoundingClientRect().width);
+  const stacked = getComputedStyle(el).flexDirection === "column";
+  const used = (stacked ? Math.max(...ws) : ws.reduce((s, w) => s + w, 0)) * 1.06;
+  const text = words.length ? used : el.scrollWidth * 1.03;
+  if (text > avail) el.style.fontSize = `${Math.floor(max * avail / text)}px`;
+}
+const fitTargets = document.querySelectorAll(".hero__name, .foot__name");
+const fitAll = () => fitTargets.forEach(fitText);
+fitAll();
+window.addEventListener("resize", fitAll);
+document.fonts && document.fonts.ready.then(fitAll);
+
+// ============ 2. MENU PANEL ============
+const panel = document.getElementById("panel");
+const scrim = document.getElementById("scrim");
 const menuBtn = document.getElementById("menuBtn");
-const navLinks = document.getElementById("navLinks");
-menuBtn.addEventListener("click", () => {
-  const open = navLinks.classList.toggle("open");
-  menuBtn.classList.toggle("open", open);
+function setMenu(open) {
+  panel.classList.toggle("open", open);
+  scrim.classList.toggle("open", open);
   menuBtn.setAttribute("aria-expanded", open);
-});
-navLinks.querySelectorAll("a").forEach((link) =>
-  link.addEventListener("click", () => {
-    navLinks.classList.remove("open");
-    menuBtn.classList.remove("open");
-    menuBtn.setAttribute("aria-expanded", false);
-  })
-);
+  panel.setAttribute("aria-hidden", !open);
+}
+menuBtn.addEventListener("click", () => setMenu(true));
+document.getElementById("menuClose").addEventListener("click", () => setMenu(false));
+scrim.addEventListener("click", () => setMenu(false));
+panel.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
 
-// ============ 4. NAV: GLASS ON SCROLL + ACTIVE LINK ============
-const nav = document.getElementById("nav");
-const navAnchors = [...navLinks.querySelectorAll("a")];
-const spy = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (!entry.isIntersecting) return;
-    navAnchors.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${entry.target.id}`));
-  });
-}, { rootMargin: "-45% 0px -50% 0px" });
-document.querySelectorAll("main section[id]").forEach((sec) => spy.observe(sec));
-
-// ============ 5. FADE-UP ON SCROLL ============
+// ============ 3. FADE-UP ON SCROLL ============
 const revealer = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
     if (!entry.isIntersecting) return;
@@ -60,260 +52,333 @@ const revealer = new IntersectionObserver((entries) => {
 }, { threshold: 0.12 });
 document.querySelectorAll(".reveal").forEach((el) => revealer.observe(el));
 
-// ============ 6. COUNTING STATS ============
+// ============ 4. COUNTING STATS ============
 function countUp(el) {
   const target = Number(el.dataset.target);
   const start = performance.now();
-  function step(now) {
+  (function step(now) {
     const p = Math.min((now - start) / 1500, 1);
     el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
     if (p < 1) requestAnimationFrame(step);
-  }
-  requestAnimationFrame(step);
+  })(start);
 }
-const counter = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (!entry.isIntersecting) return;
-    entry.target.querySelectorAll(".count").forEach(countUp);
-    counter.unobserve(entry.target);
-  });
-}, { threshold: 0.4 });
-counter.observe(document.getElementById("stats"));
+new IntersectionObserver((entries, obs) => {
+  if (!entries[0].isIntersecting) return;
+  entries[0].target.querySelectorAll(".count").forEach(countUp);
+  obs.disconnect();
+}, { threshold: 0.4 }).observe(document.getElementById("stats"));
 
-// ============ 7. HERO: FLOWING NEON LINES ============
-// Thin sine-wave lines drawn on a canvas; CSS blurs them and adds the neon glow.
+// ============ 5. HERO: LANYARD + BADGE (simple verlet physics) ============
+// The red strap hangs from the top, a short black cord joins it to the badge.
+// The badge is two points (hole + bottom) so it swings like a real card.
+// Pulling the badge reveals the real photo behind the silhouette.
 const hero = document.getElementById("home");
-const linesCanvas = document.getElementById("heroLines");
-const lctx = linesCanvas.getContext("2d");
-let linesW = 0;
-let linesH = 0;
-let heroOnScreen = true;
+const cord = document.getElementById("cord");
+const ctx = cord.getContext("2d");
+const badge = document.getElementById("badge");
+const badgeBody = badge.querySelector(".badge__body");
+const hint = document.getElementById("hint");
 
-function sizeLines() {
+const ROPE_SEGS = 6;
+let W = 0, H = 0, scale = 1, segLen = 12, cardLen = 400, clipY = 86;
+let pts = [];          // rope points: 0 = strap clip (pinned) ... last = badge hole
+let bottom = null;     // bottom-centre point of the badge
+let drag = null;       // { t, dx, dy } while the badge is held
+let pointer = { x: 0, y: 0 };
+let reveal = 0, revealHoldUntil = 0, ry = 0, heroVisible = true;
+
+function point(x, y) { return { x, y, px: x, py: y }; }
+
+function layout() {
   const ratio = Math.min(window.devicePixelRatio || 1, 2);
-  linesW = linesCanvas.offsetWidth;
-  linesH = linesCanvas.offsetHeight;
-  linesCanvas.width = linesW * ratio;
-  linesCanvas.height = linesH * ratio;
-  lctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  W = hero.clientWidth;
+  H = hero.clientHeight;
+  cord.width = W * ratio;
+  cord.height = H * ratio;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+  scale = clamp(Math.min(H * 0.6 / 420, W * 0.62 / 290), 0.62, 1);
+  clipY = W < 760 ? 70 : 86;
+  segLen = 12 * scale;
+  cardLen = (badge.offsetHeight - 18) * scale;
+
+  const cx = W / 2;
+  pts = [];
+  for (let i = 0; i <= ROPE_SEGS; i++) pts.push(point(cx, clipY + i * segLen));
+  const hole = pts[ROPE_SEGS];
+  bottom = point(cx + 0.001, hole.y + cardLen);
+  if (!reduceMotion) {                         // start with a small swing
+    bottom.px -= 9;
+    hole.px -= 3;
+  }
 }
 
-function drawLines(time) {
-  lctx.clearRect(0, 0, linesW, linesH);
-  const count = linesW < 700 ? 11 : 18;          // fewer lines on phones
-  for (let i = 0; i < count; i++) {
-    const k = i / (count - 1);                    // 0 → 1 from top line to bottom line
-    const middle = Math.sin(k * Math.PI);         // 0 at the edges, 1 in the middle
-    const baseY = linesH * (0.28 + k * 0.5);
-    const amp = 28 + 46 * middle;
-    const t = time * 0.00022 * (1 + k * 0.6);
-    lctx.beginPath();
-    for (let x = 0; x <= linesW + 10; x += 10) {
-      const y = baseY
-        + Math.sin(x * 0.0034 + t + i * 0.42) * amp
-        + Math.sin(x * 0.008 - t * 1.4 + i) * amp * 0.35;
-      if (x === 0) lctx.moveTo(x, y);
-      else lctx.lineTo(x, y);
+function relax(a, b, len, wa = 0.5, wb = 0.5) {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const d = Math.hypot(dx, dy) || 0.0001;
+  const diff = (d - len) / d;
+  a.x += dx * diff * wa; a.y += dy * diff * wa;
+  b.x -= dx * diff * wb; b.y -= dy * diff * wb;
+}
+
+function step() {
+  const g = 0.55 * scale;
+  const all = [...pts.slice(1), bottom];
+  all.forEach((p) => {                          // verlet integration with damping
+    const vx = (p.x - p.px) * 0.978, vy = (p.y - p.py) * 0.978;
+    p.px = p.x; p.py = p.y;
+    p.x += vx; p.y += vy + g;
+  });
+  const anchor = pts[0];
+  anchor.x = W / 2; anchor.y = clipY;
+
+  for (let k = 0; k < 14; k++) {
+    for (let i = 0; i < ROPE_SEGS; i++) relax(pts[i], pts[i + 1], segLen, i === 0 ? 0 : 0.5, i === 0 ? 1 : 0.5);
+    relax(pts[ROPE_SEGS], bottom, cardLen, 0.2, 0.8);   // the badge is heavier at the bottom
+    if (drag) {                                          // keep the grabbed spot under the pointer
+      const hole = pts[ROPE_SEGS];
+      const gx = hole.x + (bottom.x - hole.x) * drag.t;
+      const gy = hole.y + (bottom.y - hole.y) * drag.t;
+      const mx = pointer.x - drag.dx - gx, my = pointer.y - drag.dy - gy;
+      hole.x += mx; hole.y += my; bottom.x += mx; bottom.y += my;
     }
-    const alpha = 0.12 + 0.55 * middle * middle;  // the middle lines glow most
-    lctx.strokeStyle = i % 3 === 0 ? `rgba(62, 240, 168, ${alpha})` : `rgba(23, 181, 125, ${alpha * 0.8})`;
-    lctx.lineWidth = i % 3 === 0 ? 1.2 : 0.8;
-    lctx.stroke();
   }
 }
 
-function linesLoop(time) {
-  if (heroOnScreen) drawLines(time);
-  requestAnimationFrame(linesLoop);
+function drawStrap(hole) {
+  const cx = W / 2;
+  const sway = clamp((hole.x - cx) * 0.05, -16, 16);
+  const top = { x: cx - sway * 0.2, y: -20 };
+  const clip = { x: cx + sway * 0.25, y: clipY };
+  pts[0].x = clip.x;
+  const ang = Math.atan2(clip.y - top.y, clip.x - top.x) - Math.PI / 2;
+  const len = Math.hypot(clip.x - top.x, clip.y - top.y);
+  const sw = 26 * scale;
+
+  ctx.save();
+  ctx.translate(top.x, top.y);
+  ctx.rotate(ang);
+  const grad = ctx.createLinearGradient(-sw / 2, 0, sw / 2, 0);
+  grad.addColorStop(0, "#0a5a30");
+  grad.addColorStop(0.5, "#1fb565");
+  grad.addColorStop(1, "#0a5a30");
+  ctx.fillStyle = grad;
+  ctx.fillRect(-sw / 2, 0, sw, len - 10 * scale);
+  // woven name on the strap
+  ctx.save();
+  ctx.translate(0, len * 0.42);
+  ctx.rotate(Math.PI / 2);
+  ctx.fillStyle = "rgba(255,255,255,0.92)";
+  ctx.font = `600 ${11 * scale}px "Geist Mono", monospace`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("M O B E E N", 0, 0);
+  ctx.restore();
+  // metal clip
+  const cy = len - 14 * scale;
+  const mg = ctx.createLinearGradient(-sw / 2, 0, sw / 2, 0);
+  mg.addColorStop(0, "#777");
+  mg.addColorStop(0.5, "#f2f2f2");
+  mg.addColorStop(1, "#6a6a6a");
+  ctx.fillStyle = mg;
+  ctx.fillRect(-sw / 2 - 2, cy, sw + 4, 12 * scale);
+  ctx.fillStyle = "#222";
+  for (let i = -2; i <= 2; i++) ctx.fillRect(i * 4 * scale - 0.5, cy + 3 * scale, 1, 6 * scale);
+  ctx.restore();
 }
 
-sizeLines();
-window.addEventListener("resize", sizeLines);
-new IntersectionObserver(([entry]) => (heroOnScreen = entry.isIntersecting)).observe(hero);
-if (reduceMotion) drawLines(0);                   // still picture for reduced motion
-else requestAnimationFrame(linesLoop);
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  const hole = pts[ROPE_SEGS];
+  drawStrap(hole);
 
-// ============ 7b. SMALL NEON CIRCLE THAT FOLLOWS THE MOUSE ============
-if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-  const dot = document.createElement("div");
-  dot.className = "cursor-dot";
-  document.body.append(dot);
-  let x = -100, y = -100, dx = -100, dy = -100;
-
-  document.addEventListener("pointermove", (e) => {
-    x = e.clientX;
-    y = e.clientY;
-    dot.classList.add("on");
-  });
-  document.addEventListener("pointerleave", () => dot.classList.remove("on"));
-  document.addEventListener("mouseover", (e) => {
-    dot.classList.toggle("big", !!e.target.closest("a, button, .slider-stage img, .chip, .svc-pill"));
-  });
-
-  // the circle glides after the mouse instead of jumping
-  (function follow() {
-    dx += (x - dx) * (reduceMotion ? 1 : 0.35);
-    dy += (y - dy) * (reduceMotion ? 1 : 0.35);
-    dot.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
-    requestAnimationFrame(follow);
-  })();
-}
-
-// ============ 8. APPROACH: WORDS LIGHT UP ============
-const statement = document.getElementById("approach");
-const statementText = document.getElementById("statementText");
-[...statementText.childNodes].forEach((node) => {
-  if (node.nodeType === Node.TEXT_NODE) {
-    const frag = document.createDocumentFragment();
-    node.textContent.split(/(\s+)/).forEach((part) => {
-      if (!part) return;
-      if (/^\s+$/.test(part)) frag.append(part);
-      else {
-        const span = document.createElement("span");
-        span.className = "w";
-        span.textContent = part;
-        frag.append(span);
-      }
-    });
-    node.replaceWith(frag);
-  } else {
-    node.classList.add("w");               // the italic accent word
+  // black cord (a smooth curve through the rope points)
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "#050505";
+  ctx.lineWidth = 6 * scale;
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length - 1; i++) {
+    const mx = (pts[i].x + pts[i + 1].x) / 2, my = (pts[i].y + pts[i + 1].y) / 2;
+    ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
   }
+  ctx.lineTo(hole.x, hole.y);
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(255,255,255,0.18)";    // little highlight on the cord
+  ctx.lineWidth = 1.2 * scale;
+  ctx.stroke();
+
+  // the badge follows the two physics points
+  const ang = Math.atan2(bottom.y - hole.y, bottom.x - hole.x) - Math.PI / 2;
+  const vx = bottom.x - bottom.px;
+  ry += (clamp(-vx * 2.2, -38, 38) - ry) * 0.15;
+  const bw = badge.offsetWidth;
+  badge.style.transform =
+    `translate(${hole.x - bw / 2}px, ${hole.y - 18}px) rotate(${ang}rad) scale(${scale}) perspective(900px) rotateY(${ry}deg)`;
+  badgeBody.style.setProperty("--shine", `${clamp(ry * 2.5, -60, 60)}%`);
+
+  // reveal the real photo while the badge is pulled
+  const restY = clipY + ROPE_SEGS * segLen;
+  const pull = Math.hypot(hole.x - W / 2, hole.y - restY);
+  const now = performance.now();
+  let target = 0;
+  if (drag) {
+    target = clamp(0.75 + pull / (220 * scale), 0, 1);
+    revealHoldUntil = now + 2600;               // stay revealed a moment after letting go
+  } else if (now < revealHoldUntil) {
+    target = reveal;
+  }
+  reveal += (target - reveal) * (target > reveal ? 0.18 : 0.06);
+  badge.style.setProperty("--reveal", `${(reveal * 80).toFixed(1)}%`);
+  badge.style.setProperty("--revealN", reveal.toFixed(3));
+}
+
+function loop() {
+  if (heroVisible || drag) {
+    step();
+    draw();
+  }
+  requestAnimationFrame(loop);
+}
+
+function toLocal(e) {
+  const r = hero.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+
+badge.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  badge.setPointerCapture(e.pointerId);
+  const p = toLocal(e);
+  const hole = pts[ROPE_SEGS];
+  // how far down the badge the user grabbed it (0 = hole, 1 = bottom)
+  const ax = bottom.x - hole.x, ay = bottom.y - hole.y;
+  const t = clamp(((p.x - hole.x) * ax + (p.y - hole.y) * ay) / (ax * ax + ay * ay), 0, 1);
+  const gx = hole.x + ax * t, gy = hole.y + ay * t;
+  drag = { t, dx: p.x - gx, dy: p.y - gy };
+  pointer = p;
+  badge.classList.add("grab");
+  hint.classList.add("gone");
 });
-const words = [...statementText.querySelectorAll(".w")];
+badge.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  const p = toLocal(e);
+  // don't let the badge be thrown off the page
+  const maxR = segLen * ROPE_SEGS + cardLen + 140;
+  const dx = p.x - W / 2, dy = p.y - clipY;
+  const d = Math.hypot(dx, dy);
+  pointer = d > maxR ? { x: W / 2 + dx / d * maxR, y: clipY + dy / d * maxR } : p;
+});
+function release() {
+  if (!drag) return;
+  drag = null;
+  badge.classList.remove("grab");
+}
+badge.addEventListener("pointerup", release);
+badge.addEventListener("pointercancel", release);
 
-function updateStatement() {
-  const r = statement.getBoundingClientRect();
-  const total = statement.offsetHeight - window.innerHeight;
-  const p = clamp(-r.top / (total * 0.85), 0, 1);
+layout();
+window.addEventListener("resize", layout);
+new IntersectionObserver(([entry]) => (heroVisible = entry.isIntersecting)).observe(hero);
+if (reduceMotion) { step(); draw(); }
+requestAnimationFrame(loop);
+// the fonts change the strap text, so redraw once they load
+document.fonts && document.fonts.ready.then(() => draw());
+
+// ============ 6. WORK: MASONRY + FILTERS + PARALLAX ============
+const masonry = document.getElementById("masonry");
+const tiles = [...masonry.querySelectorAll(".tile")];
+let cols = [];
+
+let currentCat = "uiux";
+// Game UI comes in pairs (screen + its mockup), so it uses 2 columns to keep each pair side by side
+const colCount = () => (window.innerWidth <= 760 || currentCat === "game" ? 2 : 3);
+function buildMasonry() {
+  const n = colCount();
+  cols.forEach((c) => c.remove());
+  cols = Array.from({ length: n }, () => {
+    const c = document.createElement("div");
+    c.className = "masonry__col";
+    masonry.append(c);
+    return c;
+  });
+  const shown = tiles.filter((t) => !t.classList.contains("hide"));
+  shown.forEach((t, i) => cols[i % n].append(t));
+  tiles.filter((t) => t.classList.contains("hide")).forEach((t) => cols[0].append(t));
+}
+buildMasonry();
+let lastCols = cols.length;
+window.addEventListener("resize", () => {
+  const n = colCount();
+  if (n !== lastCols) { lastCols = n; buildMasonry(); }
+});
+
+document.querySelectorAll("#filters button").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelector("#filters .active").classList.remove("active");
+    btn.classList.add("active");
+    const cat = (currentCat = btn.dataset.cat);
+    tiles.forEach((t) => t.classList.toggle("hide", cat !== "all" && t.dataset.cat !== cat));
+    buildMasonry();
+    lastCols = cols.length;
+  });
+});
+
+function updateParallax() {
+  if (reduceMotion || !cols.length) return;
+  const r = masonry.getBoundingClientRect();
+  const p = clamp((window.innerHeight - r.top) / (window.innerHeight + r.height), 0, 1) - 0.5;
+  // no parallax for the Game UI pairs, so each screen stays level with its mockup
+  const speeds = currentCat === "game" ? [0, 0, 0] : [-60, 60, -30];
+  cols.forEach((c, i) => (c.style.transform = `translateY(${p * speeds[i % 3]}px)`));
+}
+
+// ============ 7. ABOUT: WORDS LIGHT UP ============
+const lead = document.getElementById("aboutLead");
+lead.innerHTML = lead.textContent.split(/(\s+)/).map((w) => (/^\s+$/.test(w) ? w : `<span class="w">${w}</span>`)).join("");
+const words = [...lead.querySelectorAll(".w")];
+function updateLead() {
+  const r = lead.getBoundingClientRect();
+  const p = clamp((window.innerHeight * 0.85 - r.top) / (r.height + window.innerHeight * 0.35), 0, 1);
   const lit = Math.round(p * words.length);
   words.forEach((w, i) => w.classList.toggle("on", i < lit));
 }
 
-// Lightbox elements (used by the sliders below and section 12)
-const lightbox = document.getElementById("lightbox");
-const lbImg = document.getElementById("lbImg");
-const lbCaption = document.getElementById("lbCaption");
-
-// ============ 9. WORK: SKILL TABS + SLIDERS ============
-// Each tab shows the slider whose id matches data-panel
-const tabs = document.querySelectorAll(".skill-tabs button");
-tabs.forEach((tab) => {
-  tab.addEventListener("click", () => {
-    tabs.forEach((t) => t.classList.remove("active"));
-    tab.classList.add("active");
-    document.querySelectorAll(".slider").forEach((s) => s.classList.remove("active"));
-    document.getElementById(tab.dataset.panel).classList.add("active");
+// ============ 8. SKILLS: THE ONE IN THE MIDDLE LIGHTS UP ============
+const skills = [...document.querySelectorAll(".skill")];
+function updateSkills() {
+  const mid = window.innerHeight * 0.5;
+  let best = null, bestD = Infinity;
+  skills.forEach((s) => {
+    const r = s.getBoundingClientRect();
+    const d = Math.abs(r.top + r.height / 2 - mid);
+    if (d < bestD) { bestD = d; best = s; }
   });
-});
-
-// Turns every .slider into a slideshow with arrows, counter, thumbnails and swipe
-const sliders = {};
-document.querySelectorAll(".slider").forEach((slider) => {
-  const stage = slider.querySelector(".slider-stage");
-  const slides = [...stage.querySelectorAll("figure")];
-  let index = 0;
-
-  const viewport = document.createElement("div");
-  viewport.className = "slider-viewport";
-  stage.before(viewport);
-  viewport.append(stage);
-  viewport.insertAdjacentHTML("beforeend", `
-    <button class="slide-btn prev" aria-label="Previous">‹</button>
-    <button class="slide-btn next" aria-label="Next">›</button>
-    <span class="slide-count"></span>`);
-  const count = viewport.querySelector(".slide-count");
-
-  const thumbs = document.createElement("div");
-  thumbs.className = "slide-thumbs";
-  slides.forEach((fig, i) => {
-    const btn = document.createElement("button");
-    btn.setAttribute("aria-label", `Show image ${i + 1}`);
-    btn.innerHTML = `<img src="${fig.querySelector("img").getAttribute("src")}" alt="" loading="lazy">`;
-    btn.addEventListener("click", () => goTo(i));
-    thumbs.append(btn);
-  });
-  slider.append(thumbs);
-
-  function goTo(i) {
-    index = (i + slides.length) % slides.length;
-    viewport.scrollLeft = 0;
-    stage.style.transform = `translateX(-${index * 100}%)`;
-    count.textContent = `${index + 1} / ${slides.length}`;
-    thumbs.querySelectorAll("button").forEach((b, n) => b.classList.toggle("active", n === index));
-    const thumb = thumbs.children[index];
-    thumbs.scrollTo({ left: thumb.offsetLeft - thumbs.clientWidth / 2 + thumb.offsetWidth / 2, behavior: "smooth" });
-  }
-
-  viewport.querySelector(".prev").addEventListener("click", () => goTo(index - 1));
-  viewport.querySelector(".next").addEventListener("click", () => goTo(index + 1));
-
-  // Swipe on phones (and drag with a mouse); a tap opens the image full size
-  const items = slides.map((fig) => ({
-    src: fig.querySelector("img").getAttribute("src"),
-    caption: fig.querySelector("figcaption").textContent.trim(),
-  }));
-  let startX = null;
-  stage.addEventListener("pointerdown", (e) => (startX = e.clientX));
-  stage.addEventListener("pointerup", (e) => {
-    if (startX === null) return;
-    const moved = e.clientX - startX;
-    if (Math.abs(moved) > 50) goTo(index + (moved < 0 ? 1 : -1));
-    else if (e.target.tagName === "IMG") openGallery(items, index, goTo);
-    startX = null;
-  });
-
-  goTo(0);
-  sliders[slider.id] = { goTo, get index() { return index; } };
-});
-
-// Arrow keys move the slider that is on screen
-document.addEventListener("keydown", (e) => {
-  if (lightbox.classList.contains("open")) return;
-  const active = document.querySelector(".slider.active");
-  const r = document.getElementById("work").getBoundingClientRect();
-  if (!active || r.top > window.innerHeight || r.bottom < 0) return;
-  const s = sliders[active.id];
-  if (e.key === "ArrowRight") s.goTo(s.index + 1);
-  if (e.key === "ArrowLeft") s.goTo(s.index - 1);
-});
-
-// ============ 10. EXPERIENCE: TIMELINE FILLS ============
-const timeline = document.getElementById("timeline");
-const tlFill = document.getElementById("tlFill");
-const tlDot = document.getElementById("tlDot");
-const tlRows = [...timeline.querySelectorAll(".tl__row")];
-
-function updateTimeline() {
-  const r = timeline.getBoundingClientRect();
-  const fill = clamp(window.innerHeight * 0.6 - r.top, 0, r.height);
-  tlFill.style.height = `${fill}px`;
-  tlDot.style.top = `${fill}px`;
-  timeline.classList.toggle("is-active", fill > 0 && fill < r.height);
-  tlRows.forEach((row) => row.classList.toggle("passed", row.offsetTop + row.offsetHeight / 2 < fill));
+  skills.forEach((s) => s.classList.toggle("on", s === best && bestD < window.innerHeight * 0.4));
 }
 
-// ============ 11. ONE SCROLL LOOP FOR EVERYTHING ============
+// ============ 9. ONE SCROLL LOOP ============
 let ticking = false;
 function onScroll() {
   if (ticking) return;
   ticking = true;
   requestAnimationFrame(() => {
-    nav.classList.toggle("scrolled", window.scrollY > 40);
-    updateStatement();
-    updateTimeline();
+    updateParallax();
+    updateLead();
+    updateSkills();
     ticking = false;
   });
 }
 window.addEventListener("scroll", onScroll, { passive: true });
 window.addEventListener("resize", onScroll);
-window.addEventListener("load", onScroll);
 onScroll();
 
-// ============ 12. LIGHTBOX (full-size view of a slider) ============
-let gallery = [];
-let lbIndex = 0;
-let lbOnClose = null;                    // keeps the slider on the same image
+// ============ 10. LIGHTBOX ============
+const lightbox = document.getElementById("lightbox");
+const lbImg = document.getElementById("lbImg");
+const lbCaption = document.getElementById("lbCaption");
+let gallery = [], lbIndex = 0;
 
 function showImage() {
   const item = gallery[lbIndex];
@@ -321,10 +386,9 @@ function showImage() {
   lbImg.alt = item.caption;
   lbCaption.textContent = `${item.caption}  ·  ${lbIndex + 1} / ${gallery.length}`;
 }
-function openGallery(items, i = 0, onClose = null) {
+function openGallery(items, i) {
   gallery = items;
   lbIndex = i;
-  lbOnClose = onClose;
   showImage();
   lightbox.classList.add("open");
   lightbox.setAttribute("aria-hidden", "false");
@@ -332,27 +396,29 @@ function openGallery(items, i = 0, onClose = null) {
 function closeLightbox() {
   lightbox.classList.remove("open");
   lightbox.setAttribute("aria-hidden", "true");
-  if (lbOnClose) lbOnClose(lbIndex);
 }
-function moveLightbox(step) {
-  lbIndex = (lbIndex + step + gallery.length) % gallery.length;
+function moveLightbox(s) {
+  lbIndex = (lbIndex + s + gallery.length) % gallery.length;
   showImage();
 }
-
+masonry.addEventListener("click", (e) => {
+  const tile = e.target.closest(".tile");
+  if (!tile) return;
+  // gallery = visible tiles in reading order
+  const shown = tiles.filter((t) => !t.classList.contains("hide"));
+  const items = shown.map((t) => ({ src: t.querySelector("img").src, caption: t.querySelector("figcaption").firstChild.textContent.trim() }));
+  openGallery(items, shown.indexOf(tile));
+});
 lightbox.querySelector(".lb-close").addEventListener("click", closeLightbox);
 lightbox.querySelector(".lb-prev").addEventListener("click", () => moveLightbox(-1));
 lightbox.querySelector(".lb-next").addEventListener("click", () => moveLightbox(1));
-lightbox.addEventListener("click", (e) => {
-  if (e.target === lightbox) closeLightbox();
-});
+lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
 document.addEventListener("keydown", (e) => {
   if (!lightbox.classList.contains("open")) return;
   if (e.key === "ArrowRight") moveLightbox(1);
   if (e.key === "ArrowLeft") moveLightbox(-1);
   if (e.key === "Escape") closeLightbox();
 });
-
-// Swipe inside the lightbox on phones
 let lbStartX = null;
 lightbox.addEventListener("pointerdown", (e) => (lbStartX = e.clientX));
 lightbox.addEventListener("pointerup", (e) => {
@@ -362,7 +428,7 @@ lightbox.addEventListener("pointerup", (e) => {
   lbStartX = null;
 });
 
-// ============ 13. 3D MODEL SWITCHER ============
+// ============ 11. 3D MODEL SWITCHER ============
 const viewer = document.getElementById("modelViewer");
 const modelProgress = document.getElementById("modelProgress");
 viewer.addEventListener("progress", (e) => {
@@ -370,118 +436,81 @@ viewer.addEventListener("progress", (e) => {
   modelProgress.style.width = `${p * 100}%`;
   modelProgress.parentElement.classList.toggle("done", p === 1);
 });
-document.querySelectorAll(".model-list button").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    viewer.src = btn.dataset.model;
-    document.querySelector(".model-list button.active").classList.remove("active");
-    btn.classList.add("active");
-  });
-});
+const modelBtns = [...document.querySelectorAll("#modelList button")];
+const viewerWin = document.getElementById("viewerWin");
+let modelIndex = 0;
 
-// ============ 14. DECAL MAP SWITCHER ============
+function showModel(i) {
+  modelIndex = (i + modelBtns.length) % modelBtns.length;
+  const btn = modelBtns[modelIndex];
+  viewer.src = btn.dataset.model;
+  modelBtns.forEach((b) => b.classList.toggle("active", b === btn));
+  document.getElementById("modelName").textContent = btn.lastChild.textContent.trim();
+  document.getElementById("modelCat").textContent = btn.dataset.cat;
+  document.getElementById("modelNum").textContent = String(modelIndex + 1).padStart(2, "0");
+  // keep the chosen model visible in the list (it scrolls sideways on phones)
+  const list = btn.parentElement;
+  if (list.scrollWidth > list.clientWidth) list.scrollTo({ left: btn.offsetLeft - 8, behavior: "smooth" });
+}
+modelBtns.forEach((btn, i) => btn.addEventListener("click", () => showModel(i)));
+document.getElementById("modelPrev").addEventListener("click", () => showModel(modelIndex - 1));
+document.getElementById("modelNext").addEventListener("click", () => showModel(modelIndex + 1));
+
+const btnRotate = document.getElementById("btnRotate");
+btnRotate.addEventListener("click", () => {
+  const on = !viewer.hasAttribute("auto-rotate");
+  viewer.toggleAttribute("auto-rotate", on);
+  btnRotate.classList.toggle("on", on);
+  btnRotate.setAttribute("aria-pressed", on);
+});
+document.getElementById("btnReset").addEventListener("click", () => {
+  viewer.cameraOrbit = "auto auto auto";
+  viewer.cameraTarget = "auto auto auto";
+  viewer.fieldOfView = "auto";
+  if (viewer.jumpCameraToGoal) viewer.jumpCameraToGoal();
+});
+const btnFull = document.getElementById("btnFull");
+btnFull.addEventListener("click", () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (viewerWin.requestFullscreen) viewerWin.requestFullscreen();
+});
+document.addEventListener("fullscreenchange", () => btnFull.classList.toggle("on", document.fullscreenElement === viewerWin));
+// ============ 12. DECAL MAP SWITCHER ============
 document.querySelectorAll(".decal").forEach((card) => {
   const img = card.querySelector("img");
-  const name = card.dataset.decal;
-  card.querySelectorAll("button").forEach((btn) => {
+  card.querySelectorAll(".maps button").forEach((btn) => {
     btn.addEventListener("click", () => {
-      img.src = `images/decals/${name}-${btn.dataset.map}.jpg`;
-      card.querySelector("button.active").classList.remove("active");
+      img.src = `images/decals/${card.dataset.decal}-${btn.dataset.map}.jpg`;
+      card.querySelector(".maps .active").classList.remove("active");
       btn.classList.add("active");
     });
   });
 });
 
-// ============ 15. FOOTER LIGHT FOLLOWS THE CURSOR ============
-const footer = document.getElementById("footer");
-const spotLight = document.getElementById("spotLight");
-footer.addEventListener("pointermove", (e) => {
-  const r = footer.getBoundingClientRect();
-  spotLight.style.transform = `translate(${e.clientX - r.left}px, ${e.clientY - r.top}px)`;
-});
-
-// ============ 16. SKILLS: PILLS FALL WITH PHYSICS (Matter.js) ============
-// If Matter.js can't load, the pills simply stay in a wrapped row.
-const phys = document.getElementById("svcPhys");
-
-function startPhysics() {
-  const M = window.Matter;
-  if (!M || reduceMotion || phys.classList.contains("is-phys")) return;
-  try {
-    buildPhysics(M);
-  } catch (err) {
-    phys.classList.remove("is-phys");          // fall back to the plain row of pills
-    phys.querySelectorAll(".svc-pill").forEach((el) => (el.style.transform = ""));
-    console.warn("Skills physics skipped:", err);
-  }
+// ============ 13. SMALL RED DOT THAT FOLLOWS THE MOUSE ============
+if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  const dot = document.createElement("div");
+  dot.className = "cursor-dot";
+  document.body.append(dot);
+  let x = -100, y = -100, dx = -100, dy = -100;
+  document.addEventListener("pointermove", (e) => {
+    x = e.clientX;
+    y = e.clientY;
+    dot.classList.add("on");
+  });
+  document.addEventListener("pointerleave", () => dot.classList.remove("on"));
+  document.addEventListener("mouseover", (e) => {
+    dot.classList.toggle("big", !!e.target.closest("a, button, .tile, .badge"));
+  });
+  (function follow() {
+    dx += (x - dx) * (reduceMotion ? 1 : 0.35);
+    dy += (y - dy) * (reduceMotion ? 1 : 0.35);
+    dot.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+    requestAnimationFrame(follow);
+  })();
 }
 
-function buildPhysics(M) {
-  const { Engine, Bodies, Body, Composite, Mouse, MouseConstraint, Events } = M;
 
-  phys.classList.add("is-phys");
-  const W = () => phys.clientWidth;
-  const H = () => phys.clientHeight;
-  const engine = Engine.create({ gravity: { y: 1 } });
 
-  // floor and side walls (thick, just outside the box)
-  const T = 200;
-  const floor = Bodies.rectangle(W() / 2, H() + T / 2, W() * 3, T, { isStatic: true });
-  const left = Bodies.rectangle(-T / 2, H() / 2, T, H() * 4, { isStatic: true });
-  const right = Bodies.rectangle(W() + T / 2, H() / 2, T, H() * 4, { isStatic: true });
-  Composite.add(engine.world, [floor, left, right]);
 
-  // one rounded body per pill, dropped from above at random spots
-  const pills = [...phys.querySelectorAll(".svc-pill")].map((el, i) => {
-    const w = el.offsetWidth;
-    const h = el.offsetHeight;
-    const body = Bodies.rectangle(
-      clamp(Math.random() * W(), w / 2, W() - w / 2),
-      -80 - i * 70,
-      w,
-      h,
-      { chamfer: { radius: h / 2 - 1 }, restitution: 0.35, friction: 0.3, angle: (Math.random() - 0.5) * 0.6 }
-    );
-    Composite.add(engine.world, body);
-    return { el, body, w, h };
-  });
 
-  // drag pills with the mouse (touch keeps normal page scrolling)
-  const mouse = Mouse.create(phys);
-  mouse.element.removeEventListener("mousewheel", mouse.mousewheel);
-  mouse.element.removeEventListener("DOMMouseScroll", mouse.mousewheel);
-  mouse.element.removeEventListener("wheel", mouse.mousewheel);
-  ["touchstart", "touchmove"].forEach((t) => mouse.element.removeEventListener(t, t === "touchstart" ? mouse.mousedown : mouse.mousemove));
-  mouse.element.removeEventListener("touchend", mouse.mouseup);
-  const drag = MouseConstraint.create(engine, { mouse, constraint: { stiffness: 0.2, render: { visible: false } } });
-  Composite.add(engine.world, drag);
-  Events.on(drag, "startdrag", () => phys.classList.add("is-grab"));
-  Events.on(drag, "enddrag", () => phys.classList.remove("is-grab"));
-  document.addEventListener("mouseup", mouse.mouseup);   // let go even outside the box
-
-  window.addEventListener("resize", () => {
-    Body.setPosition(floor, { x: W() / 2, y: H() + T / 2 });
-    Body.setPosition(right, { x: W() + T / 2, y: H() / 2 });
-  });
-
-  // simple loop: step the physics, copy positions to the pills
-  let visible = true;
-  new IntersectionObserver(([entry]) => (visible = entry.isIntersecting)).observe(phys);
-  function frame() {
-    if (visible) {
-      Engine.update(engine, 1000 / 60);
-      pills.forEach(({ el, body, w, h }) => {
-        el.style.transform = `translate(${body.position.x - w / 2}px, ${body.position.y - h / 2}px) rotate(${body.angle}rad)`;
-      });
-    }
-    requestAnimationFrame(frame);
-  }
-  frame();
-}
-
-// start once the pills scroll into view
-new IntersectionObserver((entries, obs) => {
-  if (!entries[0].isIntersecting) return;
-  const tryStart = () => (window.Matter ? startPhysics() : setTimeout(tryStart, 300));
-  tryStart();
-  obs.disconnect();
-}, { threshold: 0.25 }).observe(phys);
