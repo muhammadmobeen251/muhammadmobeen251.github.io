@@ -316,7 +316,7 @@ function lightAt(time, offset) {
 const noiseTable = Array.from({ length: 512 }, (_, i) => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); });
 function noise(x, seed) {
   x += seed * 37.31;
-  const i = Math.floor(x), f = x - i, s = f * f * (3 - 2 * f);
+  const i = Math.floor(x), f = x - i, s = f * f * f * (f * (f * 6 - 15) + 10);   // extra smooth, no sudden turns
   const a = noiseTable[i & 511], b = noiseTable[(i + 1) & 511];
   return a + (b - a) * s;
 }
@@ -347,7 +347,7 @@ function paintRoot(c, pts, seed, time, surge, soft, fibres, mist, from) {
     c.fill(body);
     c.restore();
   }
-  c.fillStyle = soft ? "#2c9a5e" : "#05200f";
+  c.fillStyle = soft ? (dark ? "#26302a" : "#1c211e") : "#080a09";
   c.fill(body);
 
   // fibres twisting around the root; the ones in front can carry light
@@ -388,7 +388,7 @@ function paintRoot(c, pts, seed, time, surge, soft, fibres, mist, from) {
       if (b >= 2) { halo.moveTo(pos[i].x, pos[i].y); halo.lineTo(pos[i + 1].x, pos[i + 1].y); hasHalo = true; }
     }
   }
-  const shades = soft ? ["#1f7f4b", "#2f9c60", "#4fc486"] : ["#031509", "#0c4326", "#14643a"];
+  const shades = soft ? (dark ? ["#1b231e", "#2d3831", "#46544b"] : ["#0f1211", "#242a27", "#3d4541"]) : ["#030403", "#111413", "#1f2422"];
   bark.forEach((path, i) => {
     const shade = i >> 2, r = rMax * [0.4, 0.2, 0.5, 0.83][i & 3];
     c.strokeStyle = shades[shade];
@@ -397,7 +397,7 @@ function paintRoot(c, pts, seed, time, surge, soft, fibres, mist, from) {
     if (!soft && shade === 2 && r > 2) {          // thin lit edge on top of the front fibres
       c.translate(-r * 0.1, -r * 0.13);
       c.lineWidth = Math.max(0.5, r * 0.11);
-      c.strokeStyle = "rgba(96,190,130,0.55)";
+      c.strokeStyle = "rgba(150,165,156,0.45)";
       c.stroke(path);
       c.translate(r * 0.1, r * 0.13);
     }
@@ -433,7 +433,8 @@ void main() {
 }`;
 const BARK_FRAG = `
 precision highp float;
-uniform sampler2D uBark;              // r = height, g = slope, b = moss
+uniform sampler2D uBark;              // r = height, g = slope
+uniform float uRim;                   // light on the edges: strong in the dark theme
 varying vec2 vUv, vNor, vLook;
 void main() {
   float v = vUv.y, a = abs(v);
@@ -449,13 +450,13 @@ void main() {
   float up = sqrt(max(0.0, 1.0 - v * v));                                   // round shape
   float lit = up * 0.72 + dot(normalize(vNor) * v, vec2(-0.42, -0.72));     // sun from the top left
   float body = 0.13 + 0.87 * max(0.0, lit);
+  h = mix(0.62, h, 0.45);                                                   // keeps only a hint of grain, so it is not woody
   float crack = clamp((h - 0.30) * 3.0, 0.10, 1.0);
   float l = clamp((body * (0.30 + 0.80 * h) * crack + slope * 0.55 * up * body) * vLook.x, 0.0, 1.0);
-  vec3 green = mix(vec3(0.006, 0.030, 0.014), vec3(0.030, 0.150, 0.078), smoothstep(0.0, 0.30, l));
-  green = mix(green, vec3(0.170, 0.420, 0.255), smoothstep(0.25, 0.66, l));
-  green = mix(green, vec3(0.640, 0.800, 0.660), smoothstep(0.62, 1.0, l));
-  vec3 wood = vec3(0.045, 0.034, 0.018) + vec3(0.52, 0.45, 0.27) * l;       // dry brown patches
-  vec3 col = mix(green, wood, clamp((t.b - 0.48) * 1.7, 0.0, 0.62));
+  // black skin: near-black body, a soft grey shine on top and a thin light rim so it shows on a black page
+  float shine = pow(max(0.0, lit * (0.72 + 0.28 * h) + slope * 0.12), 5.0);
+  float rim = pow(a, 5.0) * edge * uRim;
+  vec3 col = vec3(0.010, 0.012, 0.011) + vec3(0.085, 0.092, 0.088) * l + vec3(0.40, 0.43, 0.41) * shine * 0.55 * vLook.x + vec3(0.10, 0.30, 0.18) * rim;
   float g = vLook.y * 1.3 * (0.35 + 1.05 * h) * (0.35 + 0.65 * up);               // light shines through the fibres
   col += vec3(0.05, 0.62, 0.20) * g;
   col = mix(col, vec3(0.80, 1.0, 0.50), smoothstep(0.55, 1.25, g) * 0.7);
@@ -497,7 +498,7 @@ function createRootPainter(canvas) {
   const SIZE = 8, MAX = 60000;
   const verts = new Float32Array(MAX * SIZE), index = new Uint16Array(MAX * 6);
   const bark = makeBark();
-  let nv = 0, ni = 0, uSize = null, ok = false;
+  let nv = 0, ni = 0, uSize = null, uRim = null, ok = false;
 
   function setup() {
     const program = gl.createProgram();
@@ -512,6 +513,7 @@ function createRootPainter(canvas) {
     if (!ok) return;
     gl.useProgram(program);
     uSize = gl.getUniformLocation(program, "uSize");
+    uRim = gl.getUniformLocation(program, "uRim");
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
     ["aPos", "aUv", "aNor", "aLook"].forEach((name, i) => {
@@ -547,8 +549,11 @@ function createRootPainter(canvas) {
       const r = Math.max(0.7, q.r);
       if (i) u += per || Math.hypot(q.x - a.x, q.y - a.y) / (r * 12);
       for (let side = -1; side <= 1; side += 2) {
-        verts.set([q.x + nx * r * side, q.y + ny * r * side, u, side, nx, ny, q.look, q.glow], nv * SIZE);
-        nv++;
+        const o = nv++ * SIZE;
+        verts[o] = q.x + nx * r * side; verts[o + 1] = q.y + ny * r * side;
+        verts[o + 2] = u; verts[o + 3] = side;
+        verts[o + 4] = nx; verts[o + 5] = ny;
+        verts[o + 6] = q.look; verts[o + 7] = q.glow;
       }
     }
     return first;
@@ -619,6 +624,7 @@ function createRootPainter(canvas) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform2f(uSize, w, h);
+      gl.uniform1f(uRim, dark ? 1 : 0.15);
       gl.bufferData(gl.ARRAY_BUFFER, verts.subarray(0, nv * SIZE), gl.DYNAMIC_DRAW);
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index.subarray(0, ni), gl.DYNAMIC_DRAW);
       gl.drawElements(gl.TRIANGLES, ni, gl.UNSIGNED_SHORT, 0);
@@ -640,8 +646,8 @@ function drawRoots(c, w, h, roots, time, size, soft, mist, pace = 1) {
     const amp = root.sway * Math.min(h, 900);
     const sd = root.seed;
     // each root speeds up, slows down and pulls at its own random moments
-    const t = time * 0.42 + wob(time * 0.11, sd + 40) * 1.6;
-    const pull = 0.5 + 1.1 * noise(time * 0.19, sd + 41);
+    const t = time * 0.42 + wob(time * 0.09, sd + 40) * 1.1;
+    const pull = 0.6 + 0.8 * noise(time * 0.13, sd + 41);
     const surge = lightAt(time, ri / roots.length);
 
     const pts = [];
@@ -757,29 +763,36 @@ function animateRoots(now) {
     slowFrames = gap > 34 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
     if (slowFrames > 45) { goLite(); layoutRopes(); }
   }
-  if (now - rootsLast < (lite ? 32 : 15)) return;
+  if (now - rootsLast < (lite ? 30 : 11)) return;   // 60 a second (72 on 144 Hz screens), always evenly spaced
   rootsLast = now;
   drawLayer(ropeLayers[1], now / 1000);
-  const turn = rootsTurn++ % 4;
-  if (turn === 1 && !lite) drawLayer(ropeLayers[0], now / 1000);   // slow device: the blurred roots behind stay still
-  if (turn === 3) drawLayer(ropeLayers[2], now / 1000);
+  const turn = rootsTurn++ % 2;
+  if (turn === 0 && !lite) drawLayer(ropeLayers[0], now / 1000);   // slow device: the blurred roots behind stay still
+  if (turn === 1) drawLayer(ropeLayers[2], now / 1000);
 }
 layoutRopes();
 
 // Runs only while the hero is on screen. The movement is the same speed on every
 // screen: 60 steps a second, whether the display refreshes 60, 120 or 144 times.
 const STEP_MS = 1000 / 60;
+// draws the badge part-way between its last two steps, so it glides on fast screens too
+function drawBetween(part) {
+  if (part === 1) { draw(); return; }
+  const all = [...pts, bottom], real = all.map((p) => [p.x, p.y]);
+  all.forEach((p) => { p.x = p.px + (p.x - p.px) * part; p.y = p.py + (p.y - p.py) * part; });
+  draw();
+  all.forEach((p, i) => { [p.x, p.y] = real[i]; });
+}
 let looping = false, loopLast = 0, owed = 0;
 function loop(now) {
   if (!heroVisible && !drag) { looping = false; return; }
   const gap = now - loopLast;
   loopLast = now;
-  owed = Math.abs(gap - STEP_MS) < 3 ? STEP_MS : Math.min(owed + gap, STEP_MS * 3);
-  if (owed >= STEP_MS) {
-    while (owed >= STEP_MS) { step(); owed -= STEP_MS; }
-    draw();
-    if (!reduceMotion) animateRoots(now);
-  }
+  const steady = Math.abs(gap - STEP_MS) < 3;     // a normal 60 Hz screen: exactly one step a frame
+  owed = steady ? STEP_MS : Math.min(owed + gap, STEP_MS * 3);
+  while (owed >= STEP_MS) { step(); owed -= STEP_MS; }
+  drawBetween(steady ? 1 : owed / STEP_MS);
+  if (!reduceMotion) animateRoots(now);
   requestAnimationFrame(loop);
 }
 function startLoop() {
@@ -874,7 +887,14 @@ function setCategory(cat) {
   shown.forEach((t, k) => {
     const b = document.createElement("button");
     b.setAttribute("aria-label", t.querySelector("img").alt);
-    b.innerHTML = `<img src="${t.querySelector("img").getAttribute("src").replace("images/web/", "images/web/thumb/")}" alt="" loading="lazy" decoding="async">`;
+    const full = t.querySelector("img");
+    const small = new Image();
+    small.alt = "";
+    small.loading = "lazy";
+    small.decoding = "async";
+    small.onerror = () => { small.onerror = null; small.src = full.src; };
+    small.src = full.getAttribute("src").replace("images/web/", "images/thumb/");
+    b.append(small);
     b.addEventListener("click", () => goShow(k));
     showThumbs.append(b);
   });
@@ -935,6 +955,25 @@ function updateSkills() {
   skills.forEach((s) => s.classList.toggle("on", s === best && bestD < window.innerHeight * 0.4));
 }
 
+// ============ 8b. EXPERIENCE TIMELINE ============
+const exp = document.getElementById("exp");
+const expItems = [...exp.querySelectorAll(".exp__item")];
+const expBar = document.getElementById("expBar");
+function updateExp() {
+  const r = exp.getBoundingClientRect(), mid = window.innerHeight * 0.6;
+  if (r.bottom < -200 || r.top > window.innerHeight + 200) return;
+  const tops = expItems.map((it) => { const q = it.getBoundingClientRect(); return q.top + Math.min(q.height / 2, 120); });
+  expBar.style.setProperty("--p", clamp((mid - r.top) / r.height, 0, 1).toFixed(4));
+  expItems.forEach((it, i) => it.classList.toggle("on", tops[i] < mid));
+}
+exp.addEventListener("pointermove", (e) => {
+  const card = e.target.closest(".exp__card");
+  if (!card) return;
+  const r = card.getBoundingClientRect();
+  card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+  card.style.setProperty("--my", `${e.clientY - r.top}px`);
+});
+
 // ============ 9. ONE SCROLL LOOP ============
 let ticking = false;
 function onScroll() {
@@ -943,6 +982,7 @@ function onScroll() {
   requestAnimationFrame(() => {
     updateLead();
     updateSkills();
+    updateExp();
     ticking = false;
   });
 }

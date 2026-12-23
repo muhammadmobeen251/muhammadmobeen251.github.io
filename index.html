@@ -18,7 +18,7 @@
 
   <!-- Google's <model-viewer> (3D models) is loaded by script.js when you scroll near the 3D section -->
 
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 
@@ -76,7 +76,7 @@
             <div class="badge__head"><span>Mobeen Portfolio</span><small class="year"></small></div>
             <div class="badge__photo">
               <img class="ph-sil" src="images/silhouette-720.jpg" fetchpriority="high" alt="" draggable="false">
-              <img class="ph-real" src="images/web/profile.webp" alt="Muhammad Mobeen" draggable="false">
+              <img class="ph-real" src="images/web/profile.webp" onerror="this.onerror=null;this.src='images/profile.jpg'" alt="Muhammad Mobeen" draggable="false">
               <span class="badge__tip">Pull to reveal</span>
             </div>
             <span class="badge__open">Open for projects</span>
@@ -113,6 +113,7 @@
           <button data-cat="pack">Packaging</button>
         </div>
 
+        <!-- small fast images are in images/web; if one is missing, onerror shows the original from images/work -->
         <!-- one design at a time, in sequence (design, then its mockup). Arrows, swipe or thumbnails move it -->
         <div class="showcase reveal" id="showcase">
           <div class="showcase__frame">
@@ -121,61 +122,61 @@
             <span class="showcase__count"><b id="showNum">01</b> / <span id="showTotal">08</span></span>
             <div class="showcase__progress"><i id="showBar"></i></div>
         <div class="showcase__stage" id="masonry">
-          <figure class="tile" data-cat="uiux"><img src="images/web/travel-app.webp" alt="Wanderlust Pakistan travel app overview" loading="lazy" decoding="async"><figcaption>Wanderlust Pakistan · Overview <span>UI/UX</span></figcaption></figure>
-          <figure class="tile" data-cat="uiux"><img src="images/web/login.webp" alt="Travel app login screen" loading="lazy" decoding="async"><figcaption>Screen 1 · Login <span>UI/UX</span></figcaption></figure>
-          <figure class="tile" data-cat="uiux"><img src="images/web/signup.webp" alt="Travel app sign up screen" loading="lazy" decoding="async"><figcaption>Screen 2 · Sign up <span>UI/UX</span></figcaption></figure>
-          <figure class="tile" data-cat="uiux"><img src="images/web/home.webp" alt="Travel app home and explore screen" loading="lazy" decoding="async"><figcaption>Screen 3 · Home &amp; explore <span>UI/UX</span></figcaption></figure>
-          <figure class="tile" data-cat="uiux"><img src="images/web/booking.webp" alt="Travel app details and booking screen" loading="lazy" decoding="async"><figcaption>Screen 4 · Details &amp; booking <span>UI/UX</span></figcaption></figure>
-          <figure class="tile" data-cat="uiux"><img src="images/web/travel-website-screen.webp" alt="Wanderlust Pakistan website on a laptop" loading="lazy" decoding="async"><figcaption>Desktop website <span>UI/UX</span></figcaption></figure>
-          <figure class="tile" data-cat="uiux"><img src="images/web/ui-mobile-login.webp" alt="Mobile login page design" loading="lazy" decoding="async"><figcaption>Mobile login · Design <span>UI/UX</span></figcaption></figure>
-          <figure class="tile" data-cat="uiux"><img src="images/web/mobile-screen-login.webp" alt="Mobile login page phone mockup" loading="lazy" decoding="async"><figcaption>Mobile login · Mockup <span>UI/UX</span></figcaption></figure>
-          <figure class="tile hide" data-cat="game"><img src="images/web/game-blank-button.webp" alt="Junkyard Master Loading screen" loading="lazy" decoding="async"><figcaption>Loading · Screen <span>Game UI</span></figcaption></figure>
-          <figure class="tile hide" data-cat="game"><img src="images/web/loading-1.webp" alt="Junkyard Master Loading phone mockup" loading="lazy" decoding="async"><figcaption>Loading · Mockup <span>Game UI</span></figcaption></figure>
-          <figure class="tile hide" data-cat="game"><img src="images/web/game-sign-in.webp" alt="Junkyard Master Sign in / connecting screen" loading="lazy" decoding="async"><figcaption>Sign in / connecting · Screen <span>Game UI</span></figcaption></figure>
-          <figure class="tile hide" data-cat="game"><img src="images/web/login-game-2.webp" alt="Junkyard Master Sign in / connecting phone mockup" loading="lazy" decoding="async"><figcaption>Sign in / connecting · Mockup <span>Game UI</span></figcaption></figure>
-          <figure class="tile hide" data-cat="game"><img src="images/web/game-group-71.webp" alt="Junkyard Master Entering the junkyard screen" loading="lazy" decoding="async"><figcaption>Entering the junkyard · Screen <span>Game UI</span></figcaption></figure>
-          <figure class="tile hide" data-cat="game"><img src="images/web/junkyardgame-3.webp" alt="Junkyard Master Entering the junkyard phone mockup" loading="lazy" decoding="async"><figcaption>Entering the junkyard · Mockup <span>Game UI</span></figcaption></figure>
-          <figure class="tile hide" data-cat="game"><img src="images/web/game-group-74.webp" alt="Junkyard Master Spin machine screen" loading="lazy" decoding="async"><figcaption>Spin machine · Screen <span>Game UI</span></figcaption></figure>
-          <figure class="tile hide" data-cat="game"><img src="images/web/machine-4.webp" alt="Junkyard Master Spin machine phone mockup" loading="lazy" decoding="async"><figcaption>Spin machine · Mockup <span>Game UI</span></figcaption></figure>
-          <figure class="tile hide" data-cat="game"><img src="images/web/game-group-73.webp" alt="Junkyard Master Upgrades screen" loading="lazy" decoding="async"><figcaption>Upgrades · Screen <span>Game UI</span></figcaption></figure>
-          <figure class="tile hide" data-cat="game"><img src="images/web/upgrades-5.webp" alt="Junkyard Master Upgrades phone mockup" loading="lazy" decoding="async"><figcaption>Upgrades · Mockup <span>Game UI</span></figcaption></figure>
-          <figure class="tile hide" data-cat="game"><img src="images/web/game-group-75.webp" alt="Junkyard Master Choice dialog screen" loading="lazy" decoding="async"><figcaption>Choice dialog · Screen <span>Game UI</span></figcaption></figure>
-          <figure class="tile hide" data-cat="game"><img src="images/web/dialog-6.webp" alt="Junkyard Master Choice dialog phone mockup" loading="lazy" decoding="async"><figcaption>Choice dialog · Mockup <span>Game UI</span></figcaption></figure>
-          <figure class="tile hide" data-cat="game"><img src="images/web/game-group-76.webp" alt="Junkyard Master Attacking screen" loading="lazy" decoding="async"><figcaption>Attacking · Screen <span>Game UI</span></figcaption></figure>
-          <figure class="tile hide" data-cat="game"><img src="images/web/attacking-7.webp" alt="Junkyard Master Attacking phone mockup" loading="lazy" decoding="async"><figcaption>Attacking · Mockup <span>Game UI</span></figcaption></figure>
-          <figure class="tile hide" data-cat="game"><img src="images/web/game-group-77.webp" alt="Junkyard Master Raiding screen" loading="lazy" decoding="async"><figcaption>Raiding · Screen <span>Game UI</span></figcaption></figure>
-          <figure class="tile hide" data-cat="game"><img src="images/web/raiding-8.webp" alt="Junkyard Master Raiding phone mockup" loading="lazy" decoding="async"><figcaption>Raiding · Mockup <span>Game UI</span></figcaption></figure>
-          <figure class="tile hide" data-cat="game"><img src="images/web/game-group-78.webp" alt="Junkyard Master Big win screen" loading="lazy" decoding="async"><figcaption>Big win · Screen <span>Game UI</span></figcaption></figure>
-          <figure class="tile hide" data-cat="game"><img src="images/web/win-9.webp" alt="Junkyard Master Big win phone mockup" loading="lazy" decoding="async"><figcaption>Big win · Mockup <span>Game UI</span></figcaption></figure>
-          <figure class="tile hide" data-cat="logo"><img src="images/web/logo-leopard.webp" alt="Leopard Courier · Logo" loading="lazy" decoding="async"><figcaption>Leopard Courier · Logo <span>Logo</span></figcaption></figure>
-          <figure class="tile hide" data-cat="logo"><img src="images/web/leopard-1.webp" alt="Leopard Courier · Storefront" loading="lazy" decoding="async"><figcaption>Leopard Courier · Storefront <span>Logo</span></figcaption></figure>
-          <figure class="tile hide" data-cat="logo"><img src="images/web/leopard-2.webp" alt="Leopard Courier · Uniform and van" loading="lazy" decoding="async"><figcaption>Leopard Courier · Uniform &amp; van <span>Logo</span></figcaption></figure>
-          <figure class="tile hide" data-cat="logo"><img src="images/web/leopard-3.webp" alt="Leopard Courier · Delivery bag" loading="lazy" decoding="async"><figcaption>Leopard Courier · Delivery bag <span>Logo</span></figcaption></figure>
-          <figure class="tile hide" data-cat="logo"><img src="images/web/leopard-4.webp" alt="Leopard Courier · Cap" loading="lazy" decoding="async"><figcaption>Leopard Courier · Cap <span>Logo</span></figcaption></figure>
-          <figure class="tile hide" data-cat="logo"><img src="images/web/logo-wine.webp" alt="Wine · Wordmark" loading="lazy" decoding="async"><figcaption>Wine · Wordmark <span>Logo</span></figcaption></figure>
-          <figure class="tile hide" data-cat="logo"><img src="images/web/wine-1.webp" alt="Wine · Storefront" loading="lazy" decoding="async"><figcaption>Wine · Storefront <span>Logo</span></figcaption></figure>
-          <figure class="tile hide" data-cat="logo"><img src="images/web/wine-2.webp" alt="Wine · Bottle and box" loading="lazy" decoding="async"><figcaption>Wine · Bottle &amp; box <span>Logo</span></figcaption></figure>
-          <figure class="tile hide" data-cat="logo"><img src="images/web/logo-herbal.webp" alt="Herbal Organic · Logo" loading="lazy" decoding="async"><figcaption>Herbal Organic · Logo <span>Logo</span></figcaption></figure>
-          <figure class="tile hide" data-cat="logo"><img src="images/web/herbal-organic-1.webp" alt="Herbal Organic · Storefront" loading="lazy" decoding="async"><figcaption>Herbal Organic · Storefront <span>Logo</span></figcaption></figure>
-          <figure class="tile hide" data-cat="logo"><img src="images/web/herbal-organic-2.webp" alt="Herbal Organic · Cap and apron" loading="lazy" decoding="async"><figcaption>Herbal Organic · Cap &amp; apron <span>Logo</span></figcaption></figure>
-          <figure class="tile hide" data-cat="logo"><img src="images/web/herbal-organic-3.webp" alt="Herbal Organic · Box and jar" loading="lazy" decoding="async"><figcaption>Herbal Organic · Box &amp; jar <span>Logo</span></figcaption></figure>
-          <figure class="tile hide" data-cat="logo"><img src="images/web/herbal-organic-4.webp" alt="Herbal Organic · Bag and bottle" loading="lazy" decoding="async"><figcaption>Herbal Organic · Bag &amp; bottle <span>Logo</span></figcaption></figure>
-          <figure class="tile hide" data-cat="logo"><img src="images/web/logo-toilet.webp" alt="Toilet · Typographic logo" loading="lazy" decoding="async"><figcaption>Toilet · Typographic logo <span>Logo</span></figcaption></figure>
-          <figure class="tile hide" data-cat="poster"><img src="images/web/poster-cricket.webp" alt="Cricket · Joe Root poster" loading="lazy" decoding="async"><figcaption>Cricket · Joe Root poster <span>Poster</span></figcaption></figure>
-          <figure class="tile hide" data-cat="poster"><img src="images/web/cricket.webp" alt="Cricket · Billboard mockup" loading="lazy" decoding="async"><figcaption>Cricket · Billboard mockup <span>Poster</span></figcaption></figure>
-          <figure class="tile hide" data-cat="poster"><img src="images/web/poster-football.webp" alt="Football · Match poster" loading="lazy" decoding="async"><figcaption>Football · Match poster <span>Poster</span></figcaption></figure>
-          <figure class="tile hide" data-cat="poster"><img src="images/web/football.webp" alt="Football · Billboard mockup" loading="lazy" decoding="async"><figcaption>Football · Billboard mockup <span>Poster</span></figcaption></figure>
-          <figure class="tile hide" data-cat="poster"><img src="images/web/poster-formula1.webp" alt="Formula 1 · Race poster" loading="lazy" decoding="async"><figcaption>Formula 1 · Race poster <span>Poster</span></figcaption></figure>
-          <figure class="tile hide" data-cat="poster"><img src="images/web/formula1.webp" alt="Formula 1 · Billboard mockup" loading="lazy" decoding="async"><figcaption>Formula 1 · Billboard mockup <span>Poster</span></figcaption></figure>
-          <figure class="tile hide" data-cat="poster"><img src="images/web/adorance-adore.webp" alt="Adorance · Adore" loading="lazy" decoding="async"><figcaption>Adorance · Adore <span>Poster</span></figcaption></figure>
-          <figure class="tile hide" data-cat="poster"><img src="images/web/adorance-aura.webp" alt="Adorance · Aura" loading="lazy" decoding="async"><figcaption>Adorance · Aura <span>Poster</span></figcaption></figure>
-          <figure class="tile hide" data-cat="poster"><img src="images/web/adorance-fateh.webp" alt="Adorance · Fateh" loading="lazy" decoding="async"><figcaption>Adorance · Fateh <span>Poster</span></figcaption></figure>
-          <figure class="tile hide" data-cat="poster"><img src="images/web/adorance-king.webp" alt="Adorance · King" loading="lazy" decoding="async"><figcaption>Adorance · King <span>Poster</span></figcaption></figure>
-          <figure class="tile hide" data-cat="poster"><img src="images/web/burger-house-special-menu.webp" alt="Burger House · Special menu" loading="lazy" decoding="async"><figcaption>Burger House · Special menu <span>Poster</span></figcaption></figure>
-          <figure class="tile hide" data-cat="poster"><img src="images/web/dolce-crave-parfait-delight.webp" alt="Dolce Crave · Parfait" loading="lazy" decoding="async"><figcaption>Dolce Crave · Parfait <span>Poster</span></figcaption></figure>
-          <figure class="tile hide" data-cat="poster"><img src="images/web/poster-quaid-day.webp" alt="Quaid-e-Azam Day · 25 December" loading="lazy" decoding="async"><figcaption>Quaid-e-Azam Day · 25 December <span>Poster</span></figcaption></figure>
-          <figure class="tile hide" data-cat="poster"><img src="images/web/poster-chocolate.webp" alt="Delicious Chocolate · Ad poster" loading="lazy" decoding="async"><figcaption>Delicious Chocolate · Ad poster <span>Poster</span></figcaption></figure>
-          <figure class="tile hide" data-cat="pack"><img src="images/web/pack-coffee-bag.webp" alt="Sunrise Roasters coffee bag packaging" loading="lazy" decoding="async"><figcaption>Sunrise Roasters · Coffee bag <span>Packaging</span></figcaption></figure>
+          <figure class="tile" data-cat="uiux"><img src="images/web/travel-app.webp" onerror="this.onerror=null;this.src='images/work/Travel%20App%20.jpeg'" alt="Wanderlust Pakistan travel app overview" loading="lazy" decoding="async"><figcaption>Wanderlust Pakistan · Overview <span>UI/UX</span></figcaption></figure>
+          <figure class="tile" data-cat="uiux"><img src="images/web/login.webp" onerror="this.onerror=null;this.src='images/work/Login.jpeg'" alt="Travel app login screen" loading="lazy" decoding="async"><figcaption>Screen 1 · Login <span>UI/UX</span></figcaption></figure>
+          <figure class="tile" data-cat="uiux"><img src="images/web/signup.webp" onerror="this.onerror=null;this.src='images/work/Signup.jpeg'" alt="Travel app sign up screen" loading="lazy" decoding="async"><figcaption>Screen 2 · Sign up <span>UI/UX</span></figcaption></figure>
+          <figure class="tile" data-cat="uiux"><img src="images/web/home.webp" onerror="this.onerror=null;this.src='images/work/Home.jpeg'" alt="Travel app home and explore screen" loading="lazy" decoding="async"><figcaption>Screen 3 · Home &amp; explore <span>UI/UX</span></figcaption></figure>
+          <figure class="tile" data-cat="uiux"><img src="images/web/booking.webp" onerror="this.onerror=null;this.src='images/work/Booking.jpeg'" alt="Travel app details and booking screen" loading="lazy" decoding="async"><figcaption>Screen 4 · Details &amp; booking <span>UI/UX</span></figcaption></figure>
+          <figure class="tile" data-cat="uiux"><img src="images/web/travel-website-screen.webp" onerror="this.onerror=null;this.src='images/work/Travel%20Website%20Screen%20.jpeg'" alt="Wanderlust Pakistan website on a laptop" loading="lazy" decoding="async"><figcaption>Desktop website <span>UI/UX</span></figcaption></figure>
+          <figure class="tile" data-cat="uiux"><img src="images/web/ui-mobile-login.webp" onerror="this.onerror=null;this.src='images/work/ui-mobile-login.png'" alt="Mobile login page design" loading="lazy" decoding="async"><figcaption>Mobile login · Design <span>UI/UX</span></figcaption></figure>
+          <figure class="tile" data-cat="uiux"><img src="images/web/mobile-screen-login.webp" onerror="this.onerror=null;this.src='images/work/Mobile%20Screen%20Login%20.jpeg'" alt="Mobile login page phone mockup" loading="lazy" decoding="async"><figcaption>Mobile login · Mockup <span>UI/UX</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/web/game-blank-button.webp" onerror="this.onerror=null;this.src='images/work/game-blank-button.png'" alt="Junkyard Master Loading screen" loading="lazy" decoding="async"><figcaption>Loading · Screen <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/web/loading-1.webp" onerror="this.onerror=null;this.src='images/work/Loading_1.jpeg'" alt="Junkyard Master Loading phone mockup" loading="lazy" decoding="async"><figcaption>Loading · Mockup <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/web/game-sign-in.webp" onerror="this.onerror=null;this.src='images/work/game-sign-in.png'" alt="Junkyard Master Sign in / connecting screen" loading="lazy" decoding="async"><figcaption>Sign in / connecting · Screen <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/web/login-game-2.webp" onerror="this.onerror=null;this.src='images/work/login_game_2.jpeg'" alt="Junkyard Master Sign in / connecting phone mockup" loading="lazy" decoding="async"><figcaption>Sign in / connecting · Mockup <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/web/game-group-71.webp" onerror="this.onerror=null;this.src='images/work/game-group-71.png'" alt="Junkyard Master Entering the junkyard screen" loading="lazy" decoding="async"><figcaption>Entering the junkyard · Screen <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/web/junkyardgame-3.webp" onerror="this.onerror=null;this.src='images/work/junkyardGAME_3.jpeg'" alt="Junkyard Master Entering the junkyard phone mockup" loading="lazy" decoding="async"><figcaption>Entering the junkyard · Mockup <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/web/game-group-74.webp" onerror="this.onerror=null;this.src='images/work/game-group-74.png'" alt="Junkyard Master Spin machine screen" loading="lazy" decoding="async"><figcaption>Spin machine · Screen <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/web/machine-4.webp" onerror="this.onerror=null;this.src='images/work/machine_4.jpeg'" alt="Junkyard Master Spin machine phone mockup" loading="lazy" decoding="async"><figcaption>Spin machine · Mockup <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/web/game-group-73.webp" onerror="this.onerror=null;this.src='images/work/game-group-73.png'" alt="Junkyard Master Upgrades screen" loading="lazy" decoding="async"><figcaption>Upgrades · Screen <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/web/upgrades-5.webp" onerror="this.onerror=null;this.src='images/work/upgrades_5.jpeg'" alt="Junkyard Master Upgrades phone mockup" loading="lazy" decoding="async"><figcaption>Upgrades · Mockup <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/web/game-group-75.webp" onerror="this.onerror=null;this.src='images/work/game-group-75.png'" alt="Junkyard Master Choice dialog screen" loading="lazy" decoding="async"><figcaption>Choice dialog · Screen <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/web/dialog-6.webp" onerror="this.onerror=null;this.src='images/work/Dialog_6.jpeg'" alt="Junkyard Master Choice dialog phone mockup" loading="lazy" decoding="async"><figcaption>Choice dialog · Mockup <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/web/game-group-76.webp" onerror="this.onerror=null;this.src='images/work/game-group-76.png'" alt="Junkyard Master Attacking screen" loading="lazy" decoding="async"><figcaption>Attacking · Screen <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/web/attacking-7.webp" onerror="this.onerror=null;this.src='images/work/attacking_7.jpeg'" alt="Junkyard Master Attacking phone mockup" loading="lazy" decoding="async"><figcaption>Attacking · Mockup <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/web/game-group-77.webp" onerror="this.onerror=null;this.src='images/work/game-group-77.png'" alt="Junkyard Master Raiding screen" loading="lazy" decoding="async"><figcaption>Raiding · Screen <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/web/raiding-8.webp" onerror="this.onerror=null;this.src='images/work/raiding_8.jpeg'" alt="Junkyard Master Raiding phone mockup" loading="lazy" decoding="async"><figcaption>Raiding · Mockup <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/web/game-group-78.webp" onerror="this.onerror=null;this.src='images/work/game-group-78.png'" alt="Junkyard Master Big win screen" loading="lazy" decoding="async"><figcaption>Big win · Screen <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="game"><img src="images/web/win-9.webp" onerror="this.onerror=null;this.src='images/work/win_9.jpeg'" alt="Junkyard Master Big win phone mockup" loading="lazy" decoding="async"><figcaption>Big win · Mockup <span>Game UI</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/web/logo-leopard.webp" onerror="this.onerror=null;this.src='images/work/logo-leopard.jpg'" alt="Leopard Courier · Logo" loading="lazy" decoding="async"><figcaption>Leopard Courier · Logo <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/web/leopard-1.webp" onerror="this.onerror=null;this.src='images/work/Leopard_1.jpeg'" alt="Leopard Courier · Storefront" loading="lazy" decoding="async"><figcaption>Leopard Courier · Storefront <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/web/leopard-2.webp" onerror="this.onerror=null;this.src='images/work/Leopard_2.jpeg'" alt="Leopard Courier · Uniform and van" loading="lazy" decoding="async"><figcaption>Leopard Courier · Uniform &amp; van <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/web/leopard-3.webp" onerror="this.onerror=null;this.src='images/work/Leopard_3.jpeg'" alt="Leopard Courier · Delivery bag" loading="lazy" decoding="async"><figcaption>Leopard Courier · Delivery bag <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/web/leopard-4.webp" onerror="this.onerror=null;this.src='images/work/Leopard_4.jpeg'" alt="Leopard Courier · Cap" loading="lazy" decoding="async"><figcaption>Leopard Courier · Cap <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/web/logo-wine.webp" onerror="this.onerror=null;this.src='images/work/logo-wine.jpg'" alt="Wine · Wordmark" loading="lazy" decoding="async"><figcaption>Wine · Wordmark <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/web/wine-1.webp" onerror="this.onerror=null;this.src='images/work/Wine_1.jpeg'" alt="Wine · Storefront" loading="lazy" decoding="async"><figcaption>Wine · Storefront <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/web/wine-2.webp" onerror="this.onerror=null;this.src='images/work/Wine_2.jpeg'" alt="Wine · Bottle and box" loading="lazy" decoding="async"><figcaption>Wine · Bottle &amp; box <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/web/logo-herbal.webp" onerror="this.onerror=null;this.src='images/work/logo-herbal.jpg'" alt="Herbal Organic · Logo" loading="lazy" decoding="async"><figcaption>Herbal Organic · Logo <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/web/herbal-organic-1.webp" onerror="this.onerror=null;this.src='images/work/Herbal%20organic_1.jpeg'" alt="Herbal Organic · Storefront" loading="lazy" decoding="async"><figcaption>Herbal Organic · Storefront <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/web/herbal-organic-2.webp" onerror="this.onerror=null;this.src='images/work/Herbal%20organic_2.jpeg'" alt="Herbal Organic · Cap and apron" loading="lazy" decoding="async"><figcaption>Herbal Organic · Cap &amp; apron <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/web/herbal-organic-3.webp" onerror="this.onerror=null;this.src='images/work/Herbal%20organic_3.jpeg'" alt="Herbal Organic · Box and jar" loading="lazy" decoding="async"><figcaption>Herbal Organic · Box &amp; jar <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/web/herbal-organic-4.webp" onerror="this.onerror=null;this.src='images/work/Herbal%20organic_4.jpeg'" alt="Herbal Organic · Bag and bottle" loading="lazy" decoding="async"><figcaption>Herbal Organic · Bag &amp; bottle <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="logo"><img src="images/web/logo-toilet.webp" onerror="this.onerror=null;this.src='images/work/logo-toilet.jpg'" alt="Toilet · Typographic logo" loading="lazy" decoding="async"><figcaption>Toilet · Typographic logo <span>Logo</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/web/poster-cricket.webp" onerror="this.onerror=null;this.src='images/work/Gemini_Generated_Image_8vx3f38vx3f38vx3.jfif'" alt="Cricket · Joe Root poster" loading="lazy" decoding="async"><figcaption>Cricket · Joe Root poster <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/web/cricket.webp" onerror="this.onerror=null;this.src='images/work/cricket.jpeg'" alt="Cricket · Billboard mockup" loading="lazy" decoding="async"><figcaption>Cricket · Billboard mockup <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/web/poster-football.webp" onerror="this.onerror=null;this.src='images/work/Gemini_Generated_Image_ol9dmlol9dmlol9d.jfif'" alt="Football · Match poster" loading="lazy" decoding="async"><figcaption>Football · Match poster <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/web/football.webp" onerror="this.onerror=null;this.src='images/work/football.jpeg'" alt="Football · Billboard mockup" loading="lazy" decoding="async"><figcaption>Football · Billboard mockup <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/web/poster-formula1.webp" onerror="this.onerror=null;this.src='images/work/Gemini_Generated_Image_9aycks9aycks9ayc.jfif'" alt="Formula 1 · Race poster" loading="lazy" decoding="async"><figcaption>Formula 1 · Race poster <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/web/formula1.webp" onerror="this.onerror=null;this.src='images/work/formula1.jpeg'" alt="Formula 1 · Billboard mockup" loading="lazy" decoding="async"><figcaption>Formula 1 · Billboard mockup <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/web/adorance-adore.webp" onerror="this.onerror=null;this.src='images/work/adorance-adore.jpg'" alt="Adorance · Adore" loading="lazy" decoding="async"><figcaption>Adorance · Adore <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/web/adorance-aura.webp" onerror="this.onerror=null;this.src='images/work/adorance-aura.jpg'" alt="Adorance · Aura" loading="lazy" decoding="async"><figcaption>Adorance · Aura <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/web/adorance-fateh.webp" onerror="this.onerror=null;this.src='images/work/adorance-fateh.jpg'" alt="Adorance · Fateh" loading="lazy" decoding="async"><figcaption>Adorance · Fateh <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/web/adorance-king.webp" onerror="this.onerror=null;this.src='images/work/adorance-king.jpg'" alt="Adorance · King" loading="lazy" decoding="async"><figcaption>Adorance · King <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/web/burger-house-special-menu.webp" onerror="this.onerror=null;this.src='images/work/Burger%20House%20Special%20Menu.png'" alt="Burger House · Special menu" loading="lazy" decoding="async"><figcaption>Burger House · Special menu <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/web/dolce-crave-parfait-delight.webp" onerror="this.onerror=null;this.src='images/work/Dolce%20Crave%20Parfait%20Delight.png'" alt="Dolce Crave · Parfait" loading="lazy" decoding="async"><figcaption>Dolce Crave · Parfait <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/web/poster-quaid-day.webp" onerror="this.onerror=null;this.src='images/work/poster-quaid-day.jpg'" alt="Quaid-e-Azam Day · 25 December" loading="lazy" decoding="async"><figcaption>Quaid-e-Azam Day · 25 December <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="poster"><img src="images/web/poster-chocolate.webp" onerror="this.onerror=null;this.src='images/work/poster-chocolate.jpg'" alt="Delicious Chocolate · Ad poster" loading="lazy" decoding="async"><figcaption>Delicious Chocolate · Ad poster <span>Poster</span></figcaption></figure>
+          <figure class="tile hide" data-cat="pack"><img src="images/web/pack-coffee-bag.webp" onerror="this.onerror=null;this.src='images/work/pack-coffee-bag.webp'" alt="Sunrise Roasters coffee bag packaging" loading="lazy" decoding="async"><figcaption>Sunrise Roasters · Coffee bag <span>Packaging</span></figcaption></figure>
           <figure class="tile hide" data-cat="pack"><img src="https://framerusercontent.com/images/wiKJEMnfMgzGTYr37sicxtkByl8.jpg" alt="Surgical blade product label" loading="lazy" decoding="async"><figcaption>Dermaplaning Blades · Label <span>Packaging</span></figcaption></figure>
           <figure class="tile hide" data-cat="pack"><img src="https://framerusercontent.com/images/GkhJfmw17Q5eehve51WR25Ijjnk.png" alt="Product design concept" loading="lazy" decoding="async"><figcaption>Product Design · Concept <span>Packaging</span></figcaption></figure>
         </div>
@@ -391,44 +392,67 @@
           </div>
           <p>Where I've worked, studied and grown, from data to design to 3D.</p>
         </div>
-        <div class="bento">
-          <div class="bento__cell big now reveal">
-            <div class="bento__top"><span>Synapsify</span><em>01</em></div>
-            <h3>Associate Graphic Designer</h3>
-            <p>Website banners, social media posts and UI elements that follow the brand guidelines. 2025 – present.</p>
-          </div>
-          <div class="bento__cell now reveal">
-            <div class="bento__top"><span>Freelance · Remote</span><em>02</em></div>
-            <h3>3D Artist &amp; Decal Designer</h3>
-            <p>Game-ready models in Blender and PBR decals in Substance Designer.</p>
-          </div>
-          <div class="bento__cell reveal">
-            <div class="bento__top"><span>Synapsify</span><em>03</em></div>
-            <h3>Data Annotator</h3>
-            <p>Labelling image, text, audio and video data for AI. 2023 – present.</p>
-          </div>
-          <div class="bento__row">
-            <div class="bento__cell reveal">
-              <div class="bento__top"><span>Impex</span><em>04</em></div>
-              <h3>Data Entry Specialist</h3>
-              <p>2022 – 2023</p>
+        <!-- timeline: the green line fills as you scroll. To add a job, copy an <article> -->
+        <div class="exp" id="exp">
+          <div class="exp__line" aria-hidden="true"><i id="expBar"></i></div>
+          <article class="exp__item reveal">
+            <div class="exp__year"><b>2025</b><span>to present</span></div>
+            <span class="exp__dot" aria-hidden="true"></span>
+            <div class="exp__card">
+              <div class="exp__top"><span class="exp__org">Synapsify</span><span class="exp__kind">Design</span><span class="exp__now">Now</span></div>
+              <h3>Associate Graphic Designer</h3>
+              <p>Website banners, social media posts and UI elements that follow the brand guidelines.</p><div class="exp__tags"><span>Banners</span><span>Social media</span><span>UI elements</span></div>
             </div>
-            <div class="bento__cell reveal">
-              <div class="bento__top"><span>Superior College</span><em>05</em></div>
-              <h3>ICS</h3>
-              <p>Intermediate in Computer Science · 2020 – 2022</p>
+          </article>
+          <article class="exp__item reveal">
+            <div class="exp__year"><b>Now</b><span>ongoing</span></div>
+            <span class="exp__dot" aria-hidden="true"></span>
+            <div class="exp__card">
+              <div class="exp__top"><span class="exp__org">Freelance</span><span class="exp__kind">Remote</span><span class="exp__now">Now</span></div>
+              <h3>3D Artist &amp; Decal Designer</h3>
+              <p>Game-ready models in Blender and PBR decals in Substance Designer.</p><div class="exp__tags"><span>Blender</span><span>Substance Designer</span><span>PBR</span></div>
             </div>
-            <div class="bento__cell reveal">
-              <div class="bento__top"><span>Google · CalArts</span><em>06</em></div>
+          </article>
+          <article class="exp__item reveal">
+            <div class="exp__year"><b>2025</b><span>Oct – Nov</span></div>
+            <span class="exp__dot" aria-hidden="true"></span>
+            <div class="exp__card">
+              <div class="exp__top"><span class="exp__org">Google · CalArts</span><span class="exp__kind">Learning</span></div>
               <h3>9 Certificates</h3>
-              <p>UX design, graphic design, typography and more.</p>
+              <p>UX design, graphic design, typography and more.</p><div class="exp__tags"><span>UX design</span><span>Graphic design</span><span>Typography</span></div>
             </div>
-          </div>
-          <a class="bento__cta reveal" href="#contact">
-            <div><small>+ (Your brand)</small><span class="disp">Let's make yours next</span></div>
-            <span class="round-arrow">↗</span>
-          </a>
+          </article>
+          <article class="exp__item reveal">
+            <div class="exp__year"><b>2023</b><span>to present</span></div>
+            <span class="exp__dot" aria-hidden="true"></span>
+            <div class="exp__card">
+              <div class="exp__top"><span class="exp__org">Synapsify</span><span class="exp__kind">AI data</span><span class="exp__now">Now</span></div>
+              <h3>Data Annotator</h3>
+              <p>Labelling image, text, audio and video data for AI.</p><div class="exp__tags"><span>Image</span><span>Text</span><span>Audio</span><span>Video</span></div>
+            </div>
+          </article>
+          <article class="exp__item reveal">
+            <div class="exp__year"><b>2022</b><span>to 2023</span></div>
+            <span class="exp__dot" aria-hidden="true"></span>
+            <div class="exp__card">
+              <div class="exp__top"><span class="exp__org">Impex</span><span class="exp__kind">Data</span></div>
+              <h3>Data Entry Specialist</h3>
+            </div>
+          </article>
+          <article class="exp__item reveal">
+            <div class="exp__year"><b>2020</b><span>to 2022</span></div>
+            <span class="exp__dot" aria-hidden="true"></span>
+            <div class="exp__card">
+              <div class="exp__top"><span class="exp__org">Superior College</span><span class="exp__kind">Education</span></div>
+              <h3>ICS</h3>
+              <p>Intermediate in Computer Science.</p>
+            </div>
+          </article>
         </div>
+        <a class="exp-cta reveal" href="#contact">
+          <div><small>+ (Your brand)</small><span class="disp">Let's make yours next</span></div>
+          <span class="round-arrow">↗</span>
+        </a>
       </div>
     </section>
 
@@ -500,7 +524,7 @@
     <p class="lb-caption" id="lbCaption"></p>
   </div>
 
-  <script src="script.js?v=15"></script>
+  <script src="script.js?v=17"></script>
 </body>
 </html>
 
