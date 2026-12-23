@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Muhammad Mobeen | UI/UX Designer, Graphic Designer &amp; 3D Artist</title>
   <meta name="description" content="Portfolio of Muhammad Mobeen: Google-certified UI/UX designer, graphic designer, 3D artist and decal designer based in Islamabad, Pakistan.">
-  <meta name="theme-color" content="#0b0b0b">
+  <meta name="theme-color" content="#ffffff">
+  <!-- remembers the visitor's theme before the page appears, so it never flashes white -->
+  <script>try { if (localStorage.getItem("mm-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}</script>
 
   <!-- Fonts: League Gothic (big headings), Geist (text), Geist Mono (labels) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,14 +18,20 @@
 
   <!-- Google's <model-viewer> (3D models) is loaded by script.js when you scroll near the 3D section -->
 
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 
   <!-- ============ HEADER ============ -->
   <header class="top">
     <a href="#home" class="logo" aria-label="Back to top">MM</a>
-    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="panel">Menu <i></i></button>
+    <div class="top__right">
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to dark theme">
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg>
+      </button>
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="panel">Menu <i></i></button>
+    </div>
   </header>
 
   <!-- slide-in menu -->
@@ -492,7 +500,7 @@
     <p class="lb-caption" id="lbCaption"></p>
   </div>
 
-  <script src="script.js?v=14"></script>
+  <script src="script.js?v=15"></script>
 </body>
 </html>
 

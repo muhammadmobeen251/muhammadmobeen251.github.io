@@ -4,6 +4,34 @@
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 
+// ============ 0. LIGHT / DARK THEME ============
+const root = document.documentElement;
+const themeBtn = document.getElementById("themeBtn");
+let dark = root.dataset.theme === "dark";
+function applyTheme(on) {
+  dark = on;
+  if (dark) root.dataset.theme = "dark"; else delete root.dataset.theme;
+  themeBtn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+  document.querySelector('meta[name="theme-color"]').content = dark ? "#0b0b0b" : "#ffffff";
+}
+applyTheme(dark);
+themeBtn.addEventListener("click", () => {
+  const next = !dark;
+  try { localStorage.setItem("mm-theme", next ? "dark" : "light"); } catch (e) {}
+  const change = () => {
+    applyTheme(next);
+    draw();                                       // the cord and roots have their own colours per theme
+    drawAllRopes(performance.now() / 1000);
+  };
+  if (!document.startViewTransition || reduceMotion) { change(); return; }
+  const r = themeBtn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  document.startViewTransition(change).ready.then(() => {
+    root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
+      { duration: 650, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" });
+  }).catch(() => {});
+});
+
 // ============ 1. YEAR ============
 document.querySelectorAll(".year").forEach((el) => (el.textContent = new Date().getFullYear()));
 
@@ -198,7 +226,7 @@ function draw() {
   // black cord (a smooth curve through the rope points)
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  ctx.strokeStyle = "#050505";
+  ctx.strokeStyle = dark ? "#2c332f" : "#050505";
   ctx.lineWidth = 6 * scale;
   ctx.beginPath();
   ctx.moveTo(pts[0].x, pts[0].y);
