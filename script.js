@@ -1062,6 +1062,11 @@ viewer.addEventListener("progress", (e) => {
   modelProgress.style.width = `${p * 100}%`;
   modelProgress.parentElement.classList.toggle("done", p === 1);
 });
+viewer.addEventListener("load", () => {             // every model starts from its front
+  viewer.resetTurntableRotation(0);
+  viewer.cameraOrbit = "auto auto auto";
+  viewer.jumpCameraToGoal();
+});
 const modelBtns = [...document.querySelectorAll("#modelList button")];
 const viewerWin = document.getElementById("viewerWin");
 let modelIndex = 0;
