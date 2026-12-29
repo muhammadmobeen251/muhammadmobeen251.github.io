@@ -17,6 +17,7 @@
   --muted: #5c6560;
   --dim: #c5ccc8;
   --acc-ink: #0e7a42;            /* green for small text */
+  --red-ink: #c4122a;            /* red for small text */
   --stage: #eef2f0;              /* behind the work images */
   --stage-1: #f3f6f4;            /* behind the 3D models: middle, edge */
   --stage-2: #cfd8d3;
@@ -30,6 +31,8 @@
   --acc: #179a55;
   --acc-rgb: 23, 154, 85;
   --acc-dark: #0c6b3a;
+  --red: #e11d2e;                /* small accents only: cursor, "Now", main button, hovers */
+  --red-rgb: 225, 29, 46;
   --display: "League Gothic", "Impact", sans-serif;
   --sans: "Geist", "Helvetica Neue", Arial, sans-serif;
   --mono: "Geist Mono", ui-monospace, Consolas, monospace;
@@ -51,6 +54,7 @@
   --muted: #8c8c8c;
   --dim: #3a3a3a;
   --acc-ink: #1fb565;
+  --red-ink: #ff6b75;
   --stage: #0c0c0c;
   --stage-1: #1f1f1f;
   --stage-2: #0c0c0c;
@@ -693,7 +697,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .viewer__dots { display: flex; gap: 6px; }
 .viewer__dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--dim); }
-.viewer__dots i:first-child { background: var(--acc); box-shadow: 0 0 10px var(--acc); }
+.viewer__dots i:first-child { background: var(--red); box-shadow: 0 0 10px rgba(var(--red-rgb), 0.7); }
 .viewer__title { flex: 1; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .viewer__title span { font-family: var(--mono); font-size: 11px; text-transform: uppercase; color: var(--acc-ink); }
 .viewer__title b { color: var(--text); font-weight: 500; }
@@ -828,9 +832,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .exp__org { color: var(--acc-ink); font-weight: 500; }
 .exp__kind { color: var(--muted); }
 .exp__kind::before { content: "/"; margin-right: 8px; opacity: 0.5; }
-.exp__now { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 999px; background: rgba(var(--acc-rgb), 0.16); color: var(--acc-ink); }
+.exp__now { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 999px; background: rgba(var(--red-rgb), 0.12); color: var(--red-ink); }
 .exp__now::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulse 1.8s ease-out infinite; }
-@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(var(--acc-rgb), 0.6); } 100% { box-shadow: 0 0 0 9px rgba(var(--acc-rgb), 0); } }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(var(--red-rgb), 0.6); } 100% { box-shadow: 0 0 0 9px rgba(var(--red-rgb), 0); } }
 .exp__card h3 { margin: 18px 0 0; font-size: clamp(26px, 3vw, 44px); font-weight: 500; letter-spacing: -0.035em; line-height: 1.04; }
 .exp__card p { margin: 10px 0 0; max-width: 560px; color: var(--soft); font-size: 15px; }
 .exp__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
@@ -896,9 +900,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .lb-caption { position: absolute; bottom: 22px; left: 0; right: 0; text-align: center; margin: 0; font-family: var(--mono); font-size: 12px; text-transform: uppercase; color: #bbb; }
 
 /* small red dot that follows the mouse */
-.cursor-dot { position: fixed; left: 0; top: 0; z-index: 100; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--acc); pointer-events: none; opacity: 0; transition: opacity 0.3s, width 0.3s, height 0.3s, margin 0.3s, background 0.3s; }
+.cursor-dot { position: fixed; left: 0; top: 0; z-index: 100; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85); pointer-events: none; opacity: 0; transition: opacity 0.3s, width 0.3s, height 0.3s, margin 0.3s, background 0.3s; }
 .cursor-dot.on { opacity: 1; }
-.cursor-dot.big { width: 36px; height: 36px; margin: -18px 0 0 -18px; background: rgba(var(--acc-rgb), 0.25); border: 1px solid var(--acc); }
+.cursor-dot.big { width: 36px; height: 36px; margin: -18px 0 0 -18px; background: rgba(var(--red-rgb), 0.2); border: 1px solid var(--red); }
 
 /* ============ GLASS BUTTONS ============ */
 /* --glass-blur is how much the page behind a button is blurred */
@@ -926,6 +930,22 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   color: #04130b;
 }
 .lb-btn { background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+
+/* ============ RED ACCENTS ============ */
+/* green stays the main colour; red marks the main button and what the mouse is on */
+.link-line {
+  background: linear-gradient(135deg, #e8283a, #c9142a);
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 26px rgba(var(--red-rgb), 0.28);
+  color: #fff;
+}
+.link-line:hover { background: linear-gradient(135deg, #d61f33, #ab0f22); border-color: transparent; color: #fff; }
+.showcase__nav:hover, .viewer__nav:hover, .lb-btn:hover { background: var(--red); border-color: var(--red); color: #fff; }
+.decal:hover, .cert:hover { border-color: rgba(var(--red-rgb), 0.6); }
+
+/* ============ DOT PARTICLES (drawn by script.js) ============ */
+.has-dots { position: relative; isolation: isolate; overflow: clip; }
+.dots { position: absolute; left: 0; top: 0; z-index: -1; max-width: 100%; pointer-events: none; }
 
 /* ============ RESPONSIVE ============ */
 @media (max-width: 1000px) {

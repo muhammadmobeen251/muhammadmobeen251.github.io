@@ -22,6 +22,7 @@ themeBtn.addEventListener("click", () => {
     applyTheme(next);
     draw();                                       // the cord and roots have their own colours per theme
     drawAllRopes(performance.now() / 1000);
+    dotFields.forEach((f) => f.recolour());
   };
   if (!document.startViewTransition || reduceMotion) { change(); return; }
   const r = themeBtn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
@@ -1137,7 +1138,113 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
   }
 }
 
+// ============ 14. DOT PARTICLES ============
+// A field of small dots that breathes slowly and moves away from the mouse.
+// Each field only runs while its section is on the screen.
+const dotFields = [];
+function dotField(section, { clearTo = 0, onGreen = false } = {}) {
+  const cv = document.createElement("canvas");
+  cv.className = "dots";
+  cv.setAttribute("aria-hidden", "true");
+  section.classList.add("has-dots");
+  section.prepend(cv);
+  const c = cv.getContext("2d");
+  const LEVELS = 6, REACH = 120;
+  let W = 0, H = 0, gap = 26, cols = 0, rows = 0, dots = [], paint = {};
+  let near = false, raf = 0, last = 0, mx = -1e4, my = -1e4, wake = 0;
+  let cost = 0, drawn = 0, still = reduceMotion;
 
-
-
-
+  function recolour() {
+    paint = onGreen
+      ? { base: "0,0,0", max: 0.3, hot: "rgba(255,255,255,0.95)", spark: "rgba(255,255,255,0.75)" }
+      : { base: dark ? "255,255,255" : "11,11,11", max: dark ? 0.36 : 0.34, hot: dark ? "#2fd47c" : "#179a55", spark: dark ? "#ff3b47" : "#e11d2e" };
+    if (W) frame(performance.now(), true);
+  }
+  function build() {
+    const w = section.clientWidth, h = section.clientHeight;
+    if (w === W && Math.abs(h - H) < 70) return;      // the skills list grows and shrinks a little by itself
+    W = w; H = h;
+    gap = W < 760 ? 24 : 28;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    cv.style.width = `${W}px`;
+    cv.style.height = `${H}px`;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cols = Math.ceil(W / gap);
+    rows = Math.ceil(H / gap);
+    dots = [];
+    for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
+      const x = (q + 0.5) * W / cols, y = (r + 0.5) * gap;
+      const edge = onGreen ? 1 : clamp(Math.min(y, H - y) / 170, 0, 1);            // fades out at the top and bottom
+      const side = clearTo ? (W > 1000 ? 0.4 + 0.6 * clamp((x / W - clearTo) / 0.15, 0, 1) : 0.55) : 1;   // softer behind the text
+      dots.push({ x, y, ox: 0, oy: 0, vx: 0, vy: 0, k: edge * side, spark: side === 1 && edge > 0.5 && (r * 31 + q * 17 + ((r * q) % 7) * 5) % 43 === 0 });
+    }
+    frame(performance.now(), true);
+  }
+  function frame(now, once) {
+    const box = section.getBoundingClientRect();
+    const r0 = still ? 0 : clamp(Math.floor((-box.top - 160) / gap), 0, rows);       // only the rows on the screen
+    const r1 = still ? rows : clamp(Math.ceil((innerHeight - box.top + 160) / gap), 0, rows);
+    const step = once ? 0 : clamp((now - last) / 16.7, 0.5, 2.2);
+    const t = still ? 0 : now / 1000;
+    const px = mx - box.left, py = my - box.top;
+    const base = Array.from({ length: LEVELS }, () => new Path2D()), hot = new Path2D(), spark = new Path2D();
+    const damp = Math.pow(0.86, step);
+    for (let i = r0 * cols; i < r1 * cols; i++) {
+      const d = dots[i];
+      if (d.k < 0.03) continue;
+      const dx = d.x + d.ox - px, dy = d.y + d.oy - py, dist = Math.hypot(dx, dy);
+      const pull = dist < REACH ? 1 - dist / REACH : 0;
+      if (step) {
+        const push = pull * pull * 2.6 / (dist || 1);
+        d.vx = (d.vx + (dx * push - d.ox * 0.045) * step) * damp;
+        d.vy = (d.vy + (dy * push - d.oy * 0.045) * step) * damp;
+        d.ox += d.vx * step;
+        d.oy += d.vy * step;
+      }
+      const wave = 0.5 + 0.5 * Math.sin(d.x * 0.011 + d.y * 0.007 - t * 0.9) * Math.cos(d.y * 0.012 - d.x * 0.004 + t * 0.5);
+      const x = d.x + d.ox, y = d.y + d.oy + (wave - 0.5) * 7;
+      const big = pull > 0.12;
+      const size = 1 + wave * 0.7 + pull * 1.5 + (d.spark ? 0.5 : 0);
+      const path = big ? hot : d.spark ? spark : base[Math.min(LEVELS - 1, Math.floor(d.k * (0.3 + 0.7 * wave) * LEVELS))];
+      path.moveTo(x + size, y);
+      path.arc(x, y, size, 0, 6.2832);
+    }
+    c.clearRect(0, r0 * gap - 200, W, (r1 - r0) * gap + 400);
+    base.forEach((p, i) => { c.fillStyle = `rgba(${paint.base},${(paint.max * (i + 0.7) / LEVELS).toFixed(3)})`; c.fill(p); });
+    c.fillStyle = paint.spark; c.fill(spark);
+    c.fillStyle = paint.hot; c.fill(hot);
+  }
+  function loop(now) {
+    if (!near || !W || still) { raf = 0; return; }
+    raf = requestAnimationFrame(loop);
+    if (now > wake && now - last < 30) return;        // half speed while the mouse is away
+    const t0 = performance.now();
+    frame(now, false);
+    last = now;
+    cost += performance.now() - t0;
+    if (++drawn === 60) { if (cost / 60 > 8) { still = true; frame(now, true); } cost = drawn = 0; }   // slow device: the dots stay still
+  }
+  new IntersectionObserver(([e]) => {
+    near = e.isIntersecting;
+    if (!near) {                                       // off the screen: give the memory back
+      W = H = cv.width = cv.height = 0;
+      cv.style.width = cv.style.height = "0";
+      dots = [];
+      return;
+    }
+    build();
+    if (still) frame(performance.now(), true);
+    else if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); }
+  }, { rootMargin: "120px 0px" }).observe(section);
+  let wait = 0;
+  new ResizeObserver(() => { clearTimeout(wait); wait = setTimeout(() => near && build(), 180); }).observe(section);
+  section.addEventListener("pointermove", (e) => { mx = e.clientX; my = e.clientY; wake = performance.now() + 1500; }, { passive: true });
+  ["pointerleave", "pointercancel"].forEach((n) => section.addEventListener(n, () => { mx = my = -1e4; }));
+  recolour();
+  dotFields.push({ recolour });
+}
+dotField(document.getElementById("about"), { clearTo: 0.46 });          // text ends at about 46% of the width
+dotField(document.getElementById("skills"), { clearTo: 0.62 });
+dotField(document.getElementById("contact"), { onGreen: true });
