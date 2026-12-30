@@ -1053,6 +1053,8 @@ new IntersectionObserver((entries, obs) => {
   obs.disconnect();
   const s = document.createElement("script");
   s.type = "module";
+  s.crossOrigin = "anonymous";
+  s.integrity = "sha384-Ftcjj/GNLxPvzNDftO/oryXB9aGxsGZY9JGqsXG0uUKgQDl9RfDgsx9NJ/4IVNPe";   // blocks the file if anyone changes it
   s.src = "https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js";
   document.head.append(s);
 }, { rootMargin: "900px 0px" }).observe(viewer);
